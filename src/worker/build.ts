@@ -294,6 +294,7 @@ async function square(site: Site, tx: number, ty: number, lod: number, first: bo
   const entries = await book ?? (missing & BOOK ? await site.survey.local(tx, ty) : null);
   const fronts = entries && readBook(raw, entries, tx, ty, size);
   if (scanned && more) readHeights(raw, size, scanned);
+  if (region.cc === 'ng') (await import('./lagoon')).stiltHouses(raw, tx, ty, size);
   // Outside surveyed districts, small unclassified buildings in a retail
   // strip often form a shop row. Prefer measured roofs and named fronts.
   if (retail.length && !scanned && !entries?.some(e => e.name)) {

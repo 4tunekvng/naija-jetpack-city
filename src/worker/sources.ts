@@ -64,10 +64,10 @@ export class MapTiles {
       const u = wrap(x, 2 ** z), url = path.replace('{z}', `${z}`).replace('{x}', `${u}`).replace('{y}', `${y}`);
       const b = await get(url, middle(z, u, y), 20000, this.extra);
       if (!b?.byteLength) return null;
-      const cut = z === 14 && u === 2625 && y === 5719 ? await import('./cut') : null;
+      const cut = z === 14 && u === 2625 && y === 5719 ? await import('./cut') : null, lagos = z >= 12 && u >> (z - 12) === 2086 && Math.abs((y >> (z - 12)) - 1974) < 2 ? await import('./lagoon') : null;
       try {
         const tile = new VectorTile(new PbfReader(new Uint8Array(b)));
-        return cut ? cut.longer(tile, z, u, y) : tile;
+        return cut ? cut.longer(tile, z, u, y) : lagos ? lagos.withLagoon(tile, z, u, y) : tile;
       }
       catch (e) { unreadable(url); throw e; }
     });

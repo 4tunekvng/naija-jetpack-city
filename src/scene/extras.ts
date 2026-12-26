@@ -9,6 +9,7 @@ const TOWNS: { lat: number; lon: number; reach: number; load: ((w: World) => Pro
     async (w) => { const [{ Shipping }, { HARBOUR }] = await Promise.all([import('./harbour'), import('../landmarks/seattle-harbour')]); return new Shipping(w, HARBOUR); },
     async (w) => (await import('./shoring')).Shoring.load(w, 'seattle/walls.bin'),
   ] },
+  { lat: 6.4957, lon: 3.3905, reach: 15000, load: [async (w) => new (await import('./makoko')).Makoko(w)] },
 ];
 /** Hands over each one as soon as it is there. */
 export function extrasFor(w: World, take: (e: Extra) => void) {

@@ -13,7 +13,7 @@ export interface Stall { x: number; y: number; z: number; /** Towards the street
 const HUES = [0x1f8a4c, 0xc8262c, 0xf0b61c, 0x2456a8, 0x1f8a4c, 0xd9d5c8, 0x7a2c86, 0xd8631f].map((c) => new THREE.Color(c));
 const ball = (r: number, x: number, y: number, z: number, c: number) => dye(new THREE.IcosahedronGeometry(r, 0).translate(x, y, z), c);
 /** Metres between two places where a stall may stand. */
-const STEP = 11;
+const STEP = 7;
 
 /** Eight panels of cloth with a short valance. White takes the colour of the one umbrella; every other panel is paler. */
 function umbrella(r: number, low: number, high: number): THREE.BufferGeometry[] {
@@ -27,10 +27,10 @@ function umbrella(r: number, low: number, high: number): THREE.BufferGeometry[] 
 }
 const table = (w: number, d: number, h: number, c: number) => [dye(box(w, 0.05, d, 0, h, 0), c), ...[[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([x, z]) => dye(box(0.05, h, 0.05, x * (w / 2 - 0.05), h / 2, z * (d / 2 - 0.05)), 0x6b4a2c))];
 
-/** The front, where customers stand, is towards -z. */
+/** What stands under the umbrellas. The front, where customers stand, is towards -z. */
 export function stalls(): THREE.BufferGeometry[] {
   // Fruit and vegetables in heaps on trays, a basin of peppers and crates below.
-  const fruit = [...umbrella(1.45, 2.05, 2.55), ...table(1.7, 0.8, 0.72, 0x8a6239)];
+  const fruit = [...table(1.7, 0.8, 0.72, 0x8a6239)];
   [[-0.6, 0xe08a1e, 0.075], [-0.2, 0xc22a1c, 0.06], [0.2, 0xd9c22a, 0.07], [0.6, 0x4f8a2a, 0.085]].forEach(([x, c, r]) => {
     fruit.push(dye(rod(0.17, 0.19, 0.04, x, 0.745, 0, 10), 0xcfcac0));
     for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; fruit.push(ball(r, x + Math.cos(a) * r * 1.35, 0.79 + r * 0.7, Math.sin(a) * r * 1.35, c)); }
@@ -39,21 +39,23 @@ export function stalls(): THREE.BufferGeometry[] {
   for (const [x, c] of [[-0.5, 0x2a6aa8], [0.45, 0xb33226]]) fruit.push(dye(box(0.5, 0.28, 0.36, x, 0.16, -0.12), c));
   fruit.push(dye(rod(0.3, 0.38, 0.17, 1.12, 0, -0.1, 12), 0x3f8fc4), dye(rod(0.32, 0.32, 0.03, 1.12, 0.14, -0.1, 12), 0xa8321f), dye(rod(0.16, 0.16, 0.4, -0.35, 0, 0.75, 10), 0xe6e3d8));
   // Cold drinks: a cooler, bottles in rows, sachets of water.
-  const drinks = [...umbrella(1.35, 2.05, 2.5), ...table(1.1, 0.6, 0.78, 0xd8d4c8), dye(box(0.85, 0.5, 0.52, -0.95, 0.27, 0.05), 0x2f6fb8), dye(box(0.88, 0.07, 0.55, -0.95, 0.55, 0.05), 0xf0efe9), dye(rod(0.16, 0.16, 0.4, 0.3, 0, 0.72, 10), 0xb33226)];
+  const drinks = [...table(1.1, 0.6, 0.78, 0xd8d4c8), dye(box(0.85, 0.5, 0.52, -0.95, 0.27, 0.05), 0x2f6fb8), dye(box(0.88, 0.07, 0.55, -0.95, 0.55, 0.05), 0xf0efe9), dye(rod(0.16, 0.16, 0.4, 0.3, 0, 0.72, 10), 0xb33226)];
   for (let i = 0; i < 14; i++) { const x = -0.45 + (i % 7) * 0.15, z = i > 6 ? 0.12 : -0.08, c = [0xc8431d, 0x2c6b2e, 0x2a1712, 0xe0a51f][i % 4]; drinks.push(dye(rod(0.034, 0.034, 0.16, x, 0.805, z, 6), c), dye(rod(0.03, 0.012, 0.08, x, 0.965, z, 6), c)); }
   for (let i = 0; i < 5; i++) drinks.push(dye(box(0.3, 0.11, 0.24, 0.95, 0.06 + i * 0.11, i % 2 ? 0.03 : -0.02), i % 2 ? 0xbfd4e4 : 0xd9e4ea));
   // Phone credit and small change: a narrow painted kiosk with a counter flap.
-  const kiosk = [...umbrella(1.3, 2.15, 2.6), dye(box(1.05, 1, 0.7, 0, 0.5, 0), 0xe0a90f), dye(box(1.2, 0.05, 0.88, 0, 1.02, -0.05), 0x35383a), dye(box(0.9, 0.55, 0.02, 0, 0.55, -0.36), 0x1f7a44), dye(box(0.7, 0.05, 0.03, 0, 0.66, -0.375), 0xf3f0e4), dye(box(0.5, 0.04, 0.03, 0, 0.52, -0.375), 0xf3f0e4), dye(rod(0.16, 0.16, 0.42, 0, 0, 0.78, 10), 0x2456a8)];
+  const kiosk = [dye(box(1.05, 1, 0.7, 0, 0.5, 0), 0xe0a90f), dye(box(1.2, 0.05, 0.88, 0, 1.02, -0.05), 0x35383a), dye(box(0.9, 0.55, 0.02, 0, 0.55, -0.36), 0x1f7a44), dye(box(0.7, 0.05, 0.03, 0, 0.66, -0.375), 0xf3f0e4), dye(box(0.5, 0.04, 0.03, 0, 0.52, -0.375), 0xf3f0e4), dye(rod(0.16, 0.16, 0.42, 0, 0, 0.78, 10), 0x2456a8)];
   for (let i = 0; i < 4; i++) kiosk.push(dye(box(0.17, 0.12, 0.012, -0.36 + i * 0.24, 1.11, -0.3), [0xe3d21f, 0xc22a1c, 0x2f9a4c, 0xf0efe9][i]), dye(bar([-0.36 + i * 0.24, 1.05, -0.28], [-0.36 + i * 0.24, 1.1, -0.29], 0.008, 0.008, 4), 0x444444));
   return [fruit, drinks, kiosk].map((g) => join(g));
 }
+export const shade = () => join(umbrella(1.4, 2.08, 2.56));
 
 export class Hawkers {
   readonly group = new THREE.Group(); here: Stall[] = [];
-  private many: Many[]; private look = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75 });
+  private many: Many[]; private shades: Many; private look = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75 });
   constructor(private streets: Streets, private eye: Eye) {
-    this.many = stalls().map((g) => new Many(g, this.look, 60, true, true));
-    for (const m of this.many) { m.done(); this.group.add(m.mesh); }
+    this.many = stalls().map((g) => new Many(g, this.look, 60, true));
+    this.shades = new Many(shade(), this.look, 60, true, true);
+    for (const m of [...this.many, this.shades]) { m.done(); this.group.add(m.mesh); }
   }
   /** Chooses the places once a second. The same corner always has the same stalls. */
   around(x: number, z: number) {
@@ -63,7 +65,7 @@ export class Hawkers {
       for (const side of [-1, 1]) for (let s = 9; s < p.len - 9; s += STEP) {
         // Against the wall, so that people pass between the stall and the kerb.
         const q = this.streets.at(p, s, side * (far - 0.75)), a = Math.round(q.x * g.scale + g.x), b = Math.round(q.z * g.scale + g.z), away = Math.hypot(q.x - x, q.z - z);
-        if (away > 130 || hash(a, b) > 0.06 + 0.5 * Math.min(1, this.streets.bustle(q.x, q.z) / 45) || !this.streets.paved(r, q.x, q.z)) continue;
+        if (away > 130 || hash(a, b) > 0.1 + 0.6 * Math.min(1, this.streets.bustle(q.x, q.z) / 25) || !this.streets.paved(r, q.x, q.z)) continue;
         if (out.some((o) => Math.hypot(o.x - q.x, o.z - q.z) < 6)) continue;
         out.push({ x: q.x, y: this.streets.ground(q.x, q.z), z: q.z, yaw: yawTo(q.dz * side, -q.dx * side), kind: Math.floor(hash(a, b + 7) * 3), hue: Math.floor(hash(a + 3, b) * HUES.length), far: away });
       }
@@ -71,8 +73,8 @@ export class Hawkers {
     this.here = out.sort((a, b) => a.far - b.far).slice(0, 60);
   }
   update() {
-    for (const s of this.here) if (this.eye.in(s.x, s.y + 1.2, s.z, 2.4)) { const m = this.many[s.kind]; m.tint(m.add(s.x, s.y, s.z, s.yaw), HUES[s.hue]); }
-    for (const m of this.many) { m.done(3); m.n = 0; }
+    for (const s of this.here) if (this.eye.in(s.x, s.y + 1.2, s.z, 2.4)) { this.many[s.kind].add(s.x, s.y, s.z, s.yaw); this.shades.tint(this.shades.add(s.x, s.y, s.z, s.yaw), HUES[s.hue]); }
+    for (const m of [...this.many, this.shades]) { m.done(3); m.n = 0; }
   }
   push(p: Probe, r: number, y: number): number {
     let hit = 0;
@@ -83,5 +85,5 @@ export class Hawkers {
     }
     return hit;
   }
-  close() { this.group.removeFromParent(); for (const m of this.many) { m.mesh.geometry.dispose(); m.mesh.dispose(); } this.look.dispose(); }
+  close() { this.group.removeFromParent(); for (const m of [...this.many, this.shades]) { m.mesh.geometry.dispose(); m.mesh.dispose(); } this.look.dispose(); }
 }

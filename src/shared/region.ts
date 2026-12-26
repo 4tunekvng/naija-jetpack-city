@@ -71,7 +71,7 @@ const SETTS: Record<string, Region['setts']> = {
 
 /** Louvred shutters belong to the south of Europe and to what it once ruled: the share of town houses and of small houses with them. */
 const SHUTTERS: Record<string, [number, number]> = { it: [0.6, 0.7], fr: [0.4, 0.75], mc: [0.6, 0.6], va: [0.4, 0.4], sm: [0.6, 0.7], ad: [0.3, 0.5], es: [0.14, 0.2], pt: [0.2, 0.2], gr: [0.4, 0.5], cy: [0.3, 0.4], mt: [0.3, 0.3], hr: [0.5, 0.55], si: [0.25, 0.4], me: [0.5, 0.5], al: [0.3, 0.3], lb: [0.4, 0.4], eg: [0.4, 0.2], tn: [0.4, 0.3], dz: [0.4, 0.3], ma: [0.12, 0.1], cu: [0.45, 0.4], ch: [0.45, 0.55], at: [0.22, 0.35], lu: [0.2, 0.3], be: [0.05, 0.08], nl: [0.03, 0.08], de: [0.03, 0.1], hu: [0.06, 0.1], ro: [0.08, 0.1], vn: [0.35, 0.2], mq: [0.5, 0.5], gp: [0.5, 0.5], re: [0.4, 0.4], sn: [0.2, 0.2], mu: [0.3, 0.3] };
-const RAW = list('br co ve pe bo ec mx gt hn sv ni do ht pa py eg in bd pk np lk ng gh ke tz ug et sn cm ci cd ao mz mg id ph');
+const RAW = list('br co ve pe bo ec mx gt hn sv ni do ht pa py eg in bd pk np lk gh ke tz ug et sn cm ci cd ao mz mg id ph');
 const BRICKS = [0x8d4a38, 0x9c5843, 0x7d4636, 0xa46a50, 0x85503f, 0xb08a6c, 0x6e4438];
 const LOOK = {
   na: { walls: [0xd9d2c3, 0xb9b4a8, 0x8e979c, 0xc8bda6, 0xe6e1d6, 0x9aa79c, 0x7d8a99, 0xcfc4b8, 0xa8543f, 0x6f7f74], brick: 0.5, roofs: [0x4a4a4d, 0x5b524b, 0x3f4549, 0x6a5a4e] },
