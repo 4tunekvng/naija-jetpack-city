@@ -77,7 +77,7 @@ export class Stream {
     else if ((kind === 'b' || (c.pools && dice < 0.07)) && !p.low) { c.model = 2; c.long = 12.2; c.wide = 2.55; c.heavy = true; c.colour = BUSES[Math.floor(c.seed * 3)]; c.row = Math.floor(c.seed * 97) % 3; return; }
     else if (!c.pools && p.n > 2 && outer < 2 && dice < 0.11) { c.model = 1; c.long = 19.4; c.wide = 2.55; c.heavy = true; c.colour = BODIES[Math.floor(c.seed * BODIES.length)]; return; }
     else if (!c.pools && p.n > 1 && !p.low && outer < 3 && dice < 0.16) { c.model = 3; c.long = 7.1; c.wide = 2.25; c.heavy = true; c.colour = VANS[Math.floor(c.seed * VANS.length)]; return; }
-    else { c.kind = kindOf(this.streets.world.region.cc, c.seed); if (c.kind > 5) c.kind = 3; c.colour = paintOf(c.kind, c.seed); }
+    else { c.kind = kindOf(this.streets.world.region.cc, c.seed); if (c.kind > 8) c.kind = 9; else if (c.kind > 5) c.kind = 3; c.colour = paintOf(c.kind, c.seed); }
     c.long = KINDS[c.kind].long; c.wide = KINDS[c.kind].wide; c.heavy = c.kind === 5;
   }
   /** How fast one gets on there. Where much is going on the road is full, at night it is not. */

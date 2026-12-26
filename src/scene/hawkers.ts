@@ -12,8 +12,12 @@ export interface Stall { x: number; y: number; z: number; /** Towards the street
 /** Umbrellas come in the plain colours that one sees over every market. */
 const HUES = [0x1f8a4c, 0xc8262c, 0xf0b61c, 0x2456a8, 0x1f8a4c, 0xd9d5c8, 0x7a2c86, 0xd8631f].map((c) => new THREE.Color(c));
 const ball = (r: number, x: number, y: number, z: number, c: number) => dye(new THREE.IcosahedronGeometry(r, 0).translate(x, y, z), c);
+/** How wide each kind of table is, and how far its middle lies to the side of the umbrella. */
+export const REACH: [wide: number, side: number][] = [[2.4, 0.32], [2.5, -0.14], [1.25, 0]];
 /** Metres between two places where a stall may stand. */
 const STEP = 7;
+/** So far from the middle of a table, towards the street, people pass it. */
+const CLEAR = 0.8;
 
 /** Eight panels of cloth with a short valance. White takes the colour of the one umbrella; every other panel is paler. */
 function umbrella(r: number, low: number, high: number): THREE.BufferGeometry[] {
@@ -52,7 +56,7 @@ export const shade = () => join(umbrella(1.4, 2.08, 2.56));
 export class Hawkers {
   readonly group = new THREE.Group(); here: Stall[] = [];
   private many: Many[]; private shades: Many; private look = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75 });
-  constructor(private streets: Streets, private eye: Eye) {
+  constructor(private streets: Streets, private eye: Eye, private most = 60) {
     this.many = stalls().map((g) => new Many(g, this.look, 60, true));
     this.shades = new Many(shade(), this.look, 60, true, true);
     for (const m of [...this.many, this.shades]) { m.done(); this.group.add(m.mesh); }
@@ -66,21 +70,32 @@ export class Hawkers {
         // Against the wall, so that people pass between the stall and the kerb.
         const q = this.streets.at(p, s, side * (far - 0.75)), a = Math.round(q.x * g.scale + g.x), b = Math.round(q.z * g.scale + g.z), away = Math.hypot(q.x - x, q.z - z);
         if (away > 130 || hash(a, b) > 0.1 + 0.6 * Math.min(1, this.streets.bustle(q.x, q.z) / 25) || !this.streets.paved(r, q.x, q.z)) continue;
+        // Not in a tree, a post or a wall.
+        if (world.indoors(q.x, q.z) || world.push({ x: q.x, z: q.z }, 0.5) > 0.05) continue;
         if (out.some((o) => Math.hypot(o.x - q.x, o.z - q.z) < 6)) continue;
         out.push({ x: q.x, y: this.streets.ground(q.x, q.z), z: q.z, yaw: yawTo(q.dz * side, -q.dx * side), kind: Math.floor(hash(a, b + 7) * 3), hue: Math.floor(hash(a + 3, b) * HUES.length), far: away });
       }
     }
-    this.here = out.sort((a, b) => a.far - b.far).slice(0, 60);
+    this.here = out.sort((a, b) => a.far - b.far).slice(0, this.most);
   }
   update() {
     for (const s of this.here) if (this.eye.in(s.x, s.y + 1.2, s.z, 2.4)) { this.many[s.kind].add(s.x, s.y, s.z, s.yaw); this.shades.tint(this.shades.add(s.x, s.y, s.z, s.yaw), HUES[s.hue]); }
     for (const m of [...this.many, this.shades]) { m.done(3); m.n = 0; }
   }
+  /** How far somebody on foot has to move over towards the street, to pass a table that is close ahead. Null: nothing is in the way. */
+  past(x: number, z: number): { x: number; z: number } | null {
+    for (const s of this.here) {
+      const dx = x - s.x, dz = z - s.z; if (dx * dx + dz * dz > 14) continue;
+      const nx = Math.sin(s.yaw), nz = -Math.cos(s.yaw), out = dx * nx + dz * nz;
+      if (out < CLEAR && out > -1) return { x: nx * (CLEAR + 0.05 - out), z: nz * (CLEAR + 0.05 - out) };
+    }
+    return null;
+  }
   push(p: Probe, r: number, y: number): number {
     let hit = 0;
     for (const s of this.here) {
       if (Math.abs(s.y - y) > 2 || Math.abs(s.x - p.x) > 4 || Math.abs(s.z - p.z) > 4) continue;
-      const h = contact(p, r, s.x, s.z, s.yaw, 0.5, 0.95);
+      const [wide, side] = REACH[s.kind], h = contact(p, r, s.x + Math.cos(s.yaw) * side, s.z + Math.sin(s.yaw) * side, s.yaw, 0.5, wide);
       if (h) { p.x += h.x * h.depth; p.z += h.z * h.depth; hit = Math.max(hit, h.depth); }
     }
     return hit;

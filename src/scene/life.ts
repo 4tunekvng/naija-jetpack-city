@@ -27,11 +27,11 @@ export class Life {
   constructor(world: World, private props: Props, private eye: Eye, most = plan.cars, folk = plan.folk) {
     // Where leaves turn yellow people wear jackets.
     dressFor(world.region.cc);
-    const chill = world.region.snow ? 1 : smooth(0, 0.2, world.region.fall) * 0.72;
+    const chill = world.region.snow ? 1 : smooth(0, 0.2, world.region.fall) * 0.62;
     this.streets = new Streets(world); this.transit = new Transit(this.streets, eye); this.walkers = new Walkers(this.streets, props, eye, folk, chill);
     this.cars = new Traffic(this.streets, props, props.fleet, eye, most, this.transit, this.wheels, this.walkers.crowd, this.wake, chill);
     this.group.add(this.walkers.group, this.transit.group, this.wheels.group, this.wake.group);
-    if (world.region.cc === 'ng' && folk) { this.hawkers = new Hawkers(this.streets, eye); this.group.add(this.hawkers.group); }
+    if (world.region.cc === 'ng' && folk) { this.hawkers = new Hawkers(this.streets, eye, folk < 100 ? 16 : 60); this.walkers.past = (x, z) => this.hawkers!.past(x, z); this.group.add(this.hawkers.group); }
     // Crows and gulls live in Seattle; other cities have other birds.
     if (seattle(world.origin)) { this.wild = new Wild(this.streets, props, eye, 0.6); this.group.add(this.wild.group); }
   }
@@ -54,7 +54,7 @@ export class Life {
       this.busy = smooth(6, 62, this.streets.bustle(me.x, me.z)); this.transit.around(me.x, me.z); this.cars.count(); this.hawkers?.around(me.x, me.z);
       this.walkers.spots = this.transit.here.map((s) => ({ ...s, many: 2 + Math.round(this.busy * 5) }));
       // Whoever sells stands behind the table and looks to the street.
-      for (const h of this.hawkers?.here ?? []) this.walkers.spots.push({ x: h.x - Math.sin(h.yaw) * 0.72, z: h.z + Math.cos(h.yaw) * 0.72, yaw: h.yaw, many: 1, sells: true });
+      for (const h of this.hawkers?.here ?? []) this.walkers.spots.push({ x: h.x - Math.sin(h.yaw) * 0.62, z: h.z + Math.cos(h.yaw) * 0.62, yaw: h.yaw, many: 1, sells: true });
       this.walkers.count(this.busy, me.x, me.z);
     }
     // Whoever rides a bike belongs to the traffic, but is drawn with all the other people.

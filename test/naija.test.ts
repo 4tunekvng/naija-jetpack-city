@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
 import { afloat, canoe, paddler } from '../src/scene/makoko';
-import { shade, stalls } from '../src/scene/hawkers';
+import { Hawkers, REACH, shade, stalls } from '../src/scene/hawkers';
+import { kindOf } from '../src/shared/cars';
 import { withLagoon } from '../src/worker/lagoon';
 
 const ring = (x: number, z: number, w: number, d: number, back = false) => { const p = [[x, z], [x + w, z], [x + w, z + d], [x, z + d]]; if (back) p.reverse(); return p.flatMap((a, i) => [...a, ...p[(i + 1) % 4]]); };
@@ -25,4 +26,22 @@ it('lets the lagoon run on below Makoko, on the map square there and on no other
   const ring = t.layers.water.feature(0).loadGeometry()[0], inside = (lat: number, lon: number) => { const [u, v] = at(lat, lon), px = (u - x) * 4096, py = (v - y) * 4096; let c = false; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) if (ring[i].y > py !== ring[j].y > py && px < ((ring[j].x - ring[i].x) * (py - ring[i].y)) / (ring[j].y - ring[i].y) + ring[i].x) c = !c; return c; };
   expect(inside(6.4955, 3.3925)).toBe(true); expect(inside(6.4955, 3.386)).toBe(false);
   expect(withLagoon(tile, 14, x + 3, y)).toBe(tile);
+});
+it('keeps danfos, kekes and Lagos buses in Nigeria', () => {
+  const kinds = (cc: string) => new Set(Array.from({ length: 2000 }, (_, i) => kindOf(cc, i / 2000)));
+  for (const cc of ['us', 'gb', 'jp', 'br', '']) expect(Math.max(...kinds(cc))).toBeLessThan(9);
+  expect(kinds('ng').has(9) && kinds('ng').has(10)).toBe(true);
+});
+it('stops a rider at both ends of a table, and leads people on foot past it', () => {
+  const h = Object.assign(Object.create(Hawkers.prototype), { here: [] }) as Hawkers;
+  for (const kind of [0, 1, 2]) for (const yaw of [0, 1.2, 3]) {
+    h.here = [{ x: 0, y: 0, z: 0, yaw, kind, hue: 0 }];
+    const [wide, side] = REACH[kind];
+    for (const end of [-1, 1]) { const u = side + end * (wide / 2 - 0.1); expect(h.push({ x: Math.cos(yaw) * u, z: Math.sin(yaw) * u }, 0.4, 0)).toBeGreaterThan(0); }
+    const by = h.past(Math.cos(yaw) * 2, Math.sin(yaw) * 2)!; expect(by.x * Math.sin(yaw) - by.z * Math.cos(yaw)).toBeGreaterThan(0.7);
+    expect(h.past(Math.sin(yaw) * 1.2, -Math.cos(yaw) * 1.2)).toBeNull();
+  }
+});
+it('makes every table as wide as the rider finds it', () => {
+  stalls().forEach((g, k) => { g.computeBoundingBox(); const b = g.boundingBox!, [wide, side] = REACH[k]; expect(Math.abs(b.min.x - (side - wide / 2))).toBeLessThan(0.1); expect(Math.abs(b.max.x - (side + wide / 2))).toBeLessThan(0.1); });
 });

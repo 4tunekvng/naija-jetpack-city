@@ -18,6 +18,8 @@ interface Walker { on: Path | null; job: 'walk' | 'run' | 'stand' | 'talk'; /** 
 interface Sitter { x: number; y: number; z: number; yaw: number; act: Act; dress: Dress; more: number; look: number; seen: number; /** Who sits across the table. */ to?: Sitter; table: boolean; seed: number }
 /** A place where people wait for something, and what they look at. */
 export interface Spot { x: number; z: number; yaw: number; many: number; /** Behind a stall: they keep to that very place. */ sells?: boolean }
+/** Which way to step round what stands on the pavement close ahead. */
+export type Past = (x: number, z: number) => { x: number; z: number } | null;
 export interface Me { x: number; y: number; z: number; yaw: number; v: number; /** On a bridge. */ deck?: boolean }
 
 const CARRY = bit('skis') | bit('board');
@@ -33,7 +35,7 @@ export class Walkers {
   readonly group = new THREE.Group(); readonly crowd: Crowd;
   all: Walker[] = []; private sitters = new Map<string, Sitter>(); private dogs = new Dogs(24); private prams = prams(24);
   private tick = 0; private here = 0; private many = 0; private wait = 0; private time = 0;
-  /** Where people wait: src/scene/transit.ts puts its stops here. */ spots: Spot[] = [];
+  past?: Past; /** Where people wait: src/scene/transit.ts puts its stops here. */ spots: Spot[] = [];
   private snow?: typeof import('./skiwear'); private lifts: Station[] = []; private paths: Path[] = [];
   private queue: Omit<Spot, 'many'>[] = [];
   private night = false; private lastX = 0; private lastZ = 0;
@@ -101,10 +103,13 @@ export class Walkers {
       if (w.wet(x, z) || w.indoors(x, z) || w.surface(x, z) === 'road' || w.push({ x, z }, 1)) continue;
       this.post(m, x, z, yaw, one<Doing>(['standL', 'pockets', 'read', 'folded']), this.paths[0]); return;
     }
+    // Whoever keeps a stall comes first.
+    const keeper = Math.random() < .4 && this.spots.find((o) => { const d = o.sells ? Math.hypot(o.x - me.x, o.z - me.z) : 0; return d > near && d < far && !this.all.some((w) => w.on && Math.hypot(w.x - o.x, w.z - o.z) < 1); });
+    if (keeper && this.paths.length && this.free(keeper.x, keeper.z, m, .5)) { this.post(m, keeper.x, keeper.z, keeper.yaw + (Math.random() - .5) * .8, one<Doing>(['standL', 'standR', 'folded', 'read']), this.paths[0]); return; }
     // Some wait for the bus.
-    const spot = this.spots.length && Math.random() < (snow && this.resort(me.x, me.z) ? .48 : .2) ? one(this.spots) : null, there = spot && Math.hypot(spot.x - me.x, spot.z - me.z);
-    if (spot && this.paths.length && there! > near && there! < far && this.all.filter((o) => o.on && Math.hypot(o.x - spot.x, o.z - spot.z) < (spot.sells ? 1 : 4)).length < spot.many) {
-      const a = spot.sells ? (Math.random() - 0.5) * 0.7 : (Math.random() - 0.5) * 5, b = spot.sells ? 0 : Math.random() * 1.1, x = spot.x + Math.cos(spot.yaw) * a - Math.sin(spot.yaw) * b, z = spot.z + Math.sin(spot.yaw) * a + Math.cos(spot.yaw) * b;
+    const stops = this.spots.filter((o) => !o.sells), spot = stops.length && Math.random() < (snow && this.resort(me.x, me.z) ? .48 : .2) ? one(stops) : null, there = spot && Math.hypot(spot.x - me.x, spot.z - me.z);
+    if (spot && this.paths.length && there! > near && there! < far && this.all.filter((o) => o.on && Math.hypot(o.x - spot.x, o.z - spot.z) < 4).length < spot.many) {
+      const a = (Math.random() - 0.5) * 5, b = Math.random() * 1.1, x = spot.x + Math.cos(spot.yaw) * a - Math.sin(spot.yaw) * b, z = spot.z + Math.sin(spot.yaw) * a + Math.cos(spot.yaw) * b;
       if (this.free(x, z, m, snow ? 1.15 : 0.6)) { this.post(m, x, z, spot.yaw + (Math.random() - 0.5) * 1.2, rain && Math.random() < 0.6 ? 'brolly' : one<Doing>(['read', 'read', 'standL', 'pockets', 'drink', 'folded']), this.paths[0]); return; }
     }
     for (let go = 0; go < 6 && this.paths.length; go++) {
@@ -304,6 +309,8 @@ export class Walkers {
         // A line of people can stretch past the usual range for keeping clear of trees and walls.
         if (away < 60 || streets.world.bystanders.some((g) => g.bodies.length && Math.abs(g.x - q.x) < 40 && Math.abs(g.z - q.z) < 40)) {
           streets.world.push(f, .3);
+          const by = this.past?.(f.x, f.z);
+          if (by) f.aside = by.z * q.dx - by.x * q.dz;
           if (f.dress.kit & CARRY) this.snow!.clearLoad(streets.world, f);
           f.off += clamp((f.x - q.x) * -q.dz + (f.z - q.z) * q.dx, -1.5 * dt, 1.5 * dt);
         }
