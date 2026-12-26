@@ -4,7 +4,7 @@ Ride a bike or fly a jetpack through Lagos and seven other Nigerian cities, righ
 
 This is a Nigerian edition of [Jetpack City](https://github.com/dannomayernotabot/jetpack-city) by [Danno](https://github.com/dannomayernotabot), who made the game and gave it away under the MIT License. The original can open Lagos too. What this edition adds is below.
 
-![Danfos, kekes and street stalls at Tinubu Square, Lagos](docs/lagos-street.jpg)
+![A drinks stall under a green umbrella and danfos near Tinubu Square, Lagos](docs/lagos-street.jpg)
 
 ## What is different here
 
