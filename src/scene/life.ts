@@ -1,3 +1,4 @@
+import { dressFor } from './people';
 import * as THREE from 'three';
 import type { Probe } from '../shared/cars';
 import { plan } from '../machine';
@@ -24,6 +25,7 @@ export class Life {
 
   constructor(world: World, private props: Props, private eye: Eye, most = plan.cars, folk = plan.folk) {
     // Where leaves turn yellow people wear jackets.
+    dressFor(world.region.cc);
     const chill = world.region.snow ? 1 : smooth(0, 0.2, world.region.fall) * 0.72;
     this.streets = new Streets(world); this.transit = new Transit(this.streets, eye); this.walkers = new Walkers(this.streets, props, eye, folk, chill);
     this.cars = new Traffic(this.streets, props, props.fleet, eye, most, this.transit, this.wheels, this.walkers.crowd, this.wake, chill);

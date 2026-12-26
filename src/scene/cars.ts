@@ -9,6 +9,7 @@ import { back, DRIFT, DRIFTED, moving } from './film/marks';
 import { carried, type Eye, Many, Under } from './many';
 import { patch, world as shared } from './materials';
 import { NEARER } from './shade';
+import { rides } from './naija';
 import { once, type Piece, sheet, small, unpack } from './pack';
 
 // The vehicles are models by Open Robotics, rounded off and prepared by tools/cars.mjs. The paint, the glass and the lights are ours.
@@ -300,7 +301,9 @@ export const cars = once(async (): Promise<Car[]> => {
   const { head, view } = await unpack<{ cars: Sheet[] }>(FILES['../assets/cars/cars.bin']), half = small();
   const sheets = new Map(await Promise.all(head.cars.map(async (p) => [p.id, { p, pic: await sheet(FILES[`../assets/cars/${p.id}.webp`], half ? [480, 384] : undefined) }] as const)));
   letters();
+  const own = rides();
   return KINDS.map(({ body, size: [across, along] }) => {
+    if (body === 'danfo' || body === 'keke') return own[body];
     const { p, pic } = sheets.get(body)!;
     const shapes = p.lods.map((l) => {
       const g = new THREE.BufferGeometry(), n = Float32Array.from(view(Int8Array, l.nor), (v, i) => v / (i % 3 ? along : across));
@@ -414,4 +417,6 @@ export class Fleet {
 
 /** Most cars are white, black or grey, everywhere. Lorries and buses are mostly white. */
 const PAINTS = COLOURS.map((c) => new THREE.Color(c));
-export const paintOf = (kind: number, seed: number) => PAINTS[kind > 6 || (kind > 4 && (seed * 613) % 1 < 0.7) ? 0 : paintIndex(seed)];
+/** The rapid buses of Lagos are blue or red, and the yellow ones bring their own paint. */
+const RAPID = [0x17539c, 0x17539c, 0xa81c1e].map((c) => new THREE.Color(c)), PLAIN = new THREE.Color(0xffffff);
+export const paintOf = (kind: number, seed: number) => kind > 10 ? RAPID[Math.floor(seed * 613) % 3] : kind > 8 ? PLAIN : PAINTS[kind > 6 || (kind > 4 && (seed * 613) % 1 < 0.7) ? 0 : paintIndex(seed)];

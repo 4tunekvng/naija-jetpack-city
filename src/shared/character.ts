@@ -3,7 +3,7 @@ import type { Region, Terraced } from './region';
 // What makes a city look like itself and no map says: the brick of Bogotá, the limestone of Jerusalem, the stucco of Phoenix.
 // Written from general knowledge. The lists for whole countries in region.ts apply wherever nothing is said here.
 
-type Look = Partial<Pick<Region, 'walls' | 'bricks' | 'roofs' | 'brick' | 'glass' | 'modern' | 'piers' | 'rows' | 'homes' | 'hip' | 'attic' | 'crest' | 'steps' | 'porch' | 'balconies' | 'gable' | 'fall' | 'palm' | 'conifer' | 'shutters' | 'pale' | 'stone' | 'stately' | 'stones' | 'tall' | 'bare' | 'cornices' | 'tiled' | 'bays' | 'garages' | 'bold' | 'setts' | 'slabs' | 'pebbles' | 'bricked' | 'blocks' | 'terraces' | 'lamps'>>;
+type Look = Partial<Pick<Region, 'walls' | 'bricks' | 'roofs' | 'brick' | 'glass' | 'modern' | 'piers' | 'rows' | 'homes' | 'hip' | 'attic' | 'crest' | 'steps' | 'porch' | 'balconies' | 'gable' | 'fall' | 'palm' | 'conifer' | 'shutters' | 'pale' | 'stone' | 'stately' | 'stones' | 'tall' | 'bare' | 'cornices' | 'tiled' | 'bays' | 'garages' | 'bold' | 'dry' | 'setts' | 'slabs' | 'pebbles' | 'bricked' | 'blocks' | 'terraces' | 'lamps'>>;
 
 /** The Olympic Sculpture Park: its land runs from Western Avenue over Elliott Avenue and the railway down to the shore. Only the land, the path and empty bases are here: the works on them belong to their artists. */
 const SCULPTURES: Terraced = {
@@ -33,6 +33,10 @@ const PASTEL = [0xf0dfb8, 0xe9c9a4, 0xcfdcd0, 0xe6d3c6, 0xb9cdd6, 0xf1ead8, 0xe3
 const PORTLAND = [0xcdc7b8, 0xc2bbab, 0xd6d1c3, 0xb8b2a4, 0xcfc5b0], TRAVERTINE = [0xd9cdb4, 0xcfc2a8, 0xe0d6c0], CREAM = [0xe6dfcc, 0xe9e3d4, 0xe0d8c4, 0xd9d0bb];
 const TILE = [0xa9583a, 0xb5653f, 0x9c5038, 0xbd7450], SLATE = [0x4c5157, 0x565b60, 0x434a50, 0x62605e], ZINC = [0x7c868f, 0x6e7982, 0x88919a];
 
+/** Lagos paint after a few rains: cream, dusty white, ochre, faded green and blue. */
+const LAGOS = [0xe3d6b8, 0xd8cbb0, 0xe9e4d6, 0xc9bfa9, 0xd9bd84, 0xb8b2a2, 0xcfa873, 0xa9b89a, 0x9fb3b5, 0xd9c9a4, 0xbfae92, 0xe6dfcc];
+/** Long-span aluminium, and corrugated iron that has rusted. */
+const PAN = [0x8f9290, 0x7a4a34, 0x9a9c98, 0x6e3a2a, 0x4f5f6e, 0x86604a, 0x5d3328, 0x3f5f50], RUST = [0x7d4a30, 0x6b3a26, 0x8a5a3c, 0x93796a, 0x5e3424, 0x9a928a];
 const AT: [number, number, number, Look][] = [
   // North America
   [42.35, -83.08, 0.45, { brick: 0.72, bricks: BUFF, walls: LIMESTONE, glass: 0.16, piers: 0.75, modern: 0.12, homes: BRICKY, hip: 0.4, porch: 0.85, rows: 0.12, stately: 0.5, tall: 0.3 }], // Detroit
@@ -114,6 +118,15 @@ const AT: [number, number, number, Look][] = [
   [31.78, 35.22, 0.2, { walls: [0xe3d5b4, 0xdac9a4, 0xe9dec4, 0xcfbd96], brick: 0, homes: PLASTER, gable: 0.1, attic: 0, glass: 0.15, piers: 0, balconies: 0.35, palm: 0.12, fall: 0, stone: 1, stately: 1, bare: 0, cornices: 0.25, shutters: [0.15, 0.15] }], [32.08, 34.78, 0.2, { walls: WHITE, brick: 0, homes: PLASTER, glass: 0.7, modern: 0.5, attic: 0, gable: 0.05, balconies: 0.88, palm: 0.4, fall: 0, bare: 0.85, cornices: 0.05 }], // Jerusalem, Tel Aviv
   [30.04, 31.24, 0.4, { walls: SAND, brick: 0.38, bricks: [0xa5684a, 0x96603f], homes: PLASTER, gable: 0, attic: 0, balconies: 0.6, palm: 0.4, fall: 0, bare: 0.5 }], [31.63, -8, 0.3, { walls: [0xc9785a, 0xbd6c4e, 0xd48a6a, 0xc47f5e], brick: 0, homes: PLASTER, gable: 0, attic: 0, balconies: 0.15, palm: 0.75, fall: 0, bare: 0.75, cornices: 0.2, bold: 0.5 }], // Cairo, Marrakesh
   [25, 54.8, 0.9, { walls: [...SAND, ...WHITE], brick: 0, homes: PLASTER, gable: 0.05, attic: 0, glass: 0.8, modern: 0.5, palm: 0.85, fall: 0, bare: 0.85, cornices: 0.1 }], [25.29, 51.53, 0.3, { walls: SAND, brick: 0, homes: PLASTER, gable: 0, attic: 0, glass: 0.8, modern: 0.4, palm: 0.85, fall: 0, bare: 0.85, cornices: 0.1 }], // Dubai and Abu Dhabi, Doha
+  // Nigeria: painted and rain-stained blocks under aluminium roofs, long railed balconies, air conditioners, palms.
+  [6.52, 3.4, 0.75, { conifer: 0, walls: LAGOS, brick: 0.02, roofs: PAN, glass: 0.28, modern: 0.55, piers: 0.1, homes: PLASTER, hip: 0.85, gable: 0.55, attic: 0, balconies: 0.7, palm: 0.6, fall: 0, bare: 0.92, cornices: 0.05, bays: 0, stone: 0, stately: 0.04, shutters: [0, 0], bold: 0.42 }], // Lagos
+  [9.06, 7.45, 0.6, { conifer: 0, walls: [...LAGOS, 0xefe6d2, 0xe6dcc6], brick: 0.04, roofs: [0x2f5f86, 0x7d3128, 0x2f6b4a, 0x8c8f8e], glass: 0.4, modern: 0.65, homes: PLASTER, hip: 0.95, gable: 0.7, attic: 0, balconies: 0.45, palm: 0.4, fall: 0, bare: 0.9, cornices: 0.05, shutters: [0, 0], dry: 0.25 }], // Abuja
+  [7.39, 3.9, 0.5, { walls: [0xc9a27a, 0xb98e66, 0xd9c4a0, 0xc7b190, 0xa8805c], brick: 0.02, conifer: 0, roofs: RUST, glass: 0.12, modern: 0.4, homes: PLASTER, hip: 0.8, gable: 0.9, attic: 0, balconies: 0.35, palm: 0.35, fall: 0, bare: 0.9, cornices: 0.05, shutters: [0.2, 0.3], bold: 0.46 }], // Ibadan
+  [12, 8.52, 0.6, { walls: [0xc99a6a, 0xd2ad82, 0xb98a5c, 0xe0cfae, 0xe9e2d0], brick: 0.03, conifer: 0, roofs: PAN, glass: 0.12, modern: 0.4, homes: PLASTER, hip: 0.3, gable: 0.3, attic: 0, balconies: 0.2, palm: 0.12, fall: 0, bare: 0.9, cornices: 0.05, shutters: [0, 0], dry: 0.75, bold: 0.46 }], // Kano
+  [4.82, 7.02, 0.4, { conifer: 0, walls: LAGOS, brick: 0.02, roofs: PAN, glass: 0.24, modern: 0.5, homes: PLASTER, hip: 0.85, gable: 0.7, attic: 0, balconies: 0.6, palm: 0.65, fall: 0, bare: 0.92, cornices: 0.05, shutters: [0, 0] }], // Port Harcourt
+  [6.34, 5.62, 0.4, { walls: [0xb5674a, 0xc98a64, ...LAGOS], brick: 0.06, bricks: [0x9a4a30, 0xa5532f], conifer: 0, roofs: RUST, glass: 0.12, modern: 0.4, homes: PLASTER, hip: 0.8, gable: 0.85, attic: 0, balconies: 0.35, palm: 0.5, fall: 0, bare: 0.9, cornices: 0.05, shutters: [0, 0.1], bold: 0.46 }], // Benin City, of red earth
+  [6.45, 7.51, 0.4, { walls: [0xd9b38a, ...LAGOS], brick: 0.04, conifer: 0, roofs: RUST, glass: 0.16, modern: 0.4, homes: PLASTER, hip: 0.85, gable: 0.8, attic: 0, balconies: 0.45, palm: 0.4, fall: 0, bare: 0.9, cornices: 0.05, shutters: [0, 0.1] }], // Enugu
+  [4.96, 8.33, 0.35, { conifer: 0, walls: LAGOS, brick: 0.02, roofs: PAN, glass: 0.16, modern: 0.4, homes: PLASTER, hip: 0.85, gable: 0.8, attic: 0, balconies: 0.45, palm: 0.65, fall: 0, bare: 0.88, cornices: 0.08, shutters: [0.1, 0.25] }], // Calabar
   [-33.93, 18.45, 0.3, { walls: [...WHITE, ...PASTEL], brick: 0.18, homes: [0, 0, 0.12], glass: 0.4, modern: 0.3, gable: 0.5, balconies: 0.4, palm: 0.12, fall: 0.05 }], // Cape Town
   // Asia
   [28.6, 77.2, 0.5, { walls: [...CONCRETE, 0xc9785a, 0xe3cda6], brick: 0.35, bricks: [0xa5532f, 0x9c4c2c], homes: PLASTER, gable: 0, balconies: 0.7, palm: 0.05, fall: 0 }], [26.92, 75.82, 0.2, { walls: [0xcf7f62, 0xc4705a, 0xd99078, 0xe0a58a], brick: 0, homes: PLASTER, gable: 0, balconies: 0.5, fall: 0, bold: 0.44 }], // Delhi, Jaipur

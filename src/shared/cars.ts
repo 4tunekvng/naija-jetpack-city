@@ -11,13 +11,20 @@ export const KINDS: { body: string; size: [number, number]; long: number; wide: 
   { body: 'bus', size: [1, 0.97], long: 11.8, wide: 2.6 },
   { body: 'ambulance', size: [0.92, 0.97], long: 6.8, wide: 2.3 },
   { body: 'fire', size: [0.9, 0.95], long: 9.9, wide: 2.5 },
+  // Nigeria: the yellow minibus and the tricycle, both sewn in scene/naija.ts, and the long blue bus of Lagos.
+  { body: 'danfo', size: [1, 1], long: 4.64, wide: 1.8 },
+  { body: 'keke', size: [1, 1], long: 2.5, wide: 1.26 },
+  { body: 'bus', size: [1, 0.97], long: 11.8, wide: 2.6 },
 ];
 
 /** How many of a thousand cars are of each kind. Americans drive tall cars and pickups, Europeans and Japanese small ones. */
-const STREETS: Record<string, number[]> = { us: [270, 370, 100, 170, 35, 35, 14, 4, 2], ca: [260, 370, 140, 150, 25, 35, 14, 4, 2], au: [240, 330, 210, 130, 30, 40, 14, 4, 2], mx: [340, 240, 260, 80, 15, 40, 20, 4, 1], br: [300, 220, 370, 50, 5, 30, 20, 4, 1], cn: [440, 330, 150, 8, 7, 40, 20, 4, 1], in: [280, 220, 420, 8, 12, 35, 20, 4, 1], jp: [300, 210, 410, 0, 0, 60, 15, 4, 1], '': [270, 260, 380, 6, 9, 50, 20, 4, 1] };
+const STREETS: Record<string, number[]> = { us: [270, 370, 100, 170, 35, 35, 14, 4, 2], ca: [260, 370, 140, 150, 25, 35, 14, 4, 2], au: [240, 330, 210, 130, 30, 40, 14, 4, 2], mx: [340, 240, 260, 80, 15, 40, 20, 4, 1], br: [300, 220, 370, 50, 5, 30, 20, 4, 1], cn: [440, 330, 150, 8, 7, 40, 20, 4, 1], in: [280, 220, 420, 8, 12, 35, 20, 4, 1], jp: [300, 210, 410, 0, 0, 60, 15, 4, 1], '': [270, 260, 380, 6, 9, 50, 20, 4, 1],
+  ng: [230, 150, 90, 15, 90, 45, 0, 2, 1, 230, 130, 17] };
+/** Danfos and kekes also wait at the kerb. */
+const WAITING: Record<string, number[]> = { ng: [230, 170, 110, 15, 90, 0, 0, 0, 0, 130, 60] };
 /** Which kind a car is, from a number between 0 and 1 that belongs to it. Buses, ambulances and fire engines don't stand parked along the street, and seldom does a lorry. */
 export function kindOf(cc: string, seed: number, parked = false): number {
-  const s = STREETS[cc] ?? STREETS[''], n = parked ? 5 : s.length;
+  const s = (parked && WAITING[cc]) || (STREETS[cc] ?? STREETS['']), n = parked && !WAITING[cc] ? 5 : s.length;
   let sum = 0;
   for (let i = 0; i < n; i++) sum += s[i];
   let v = seed * sum, k = 0;
@@ -65,6 +72,7 @@ type Side = [from: number, to: number, out: number, bottom?: number];
 const MIRRORS: Side[] = [
   [1.4, 1.56, .06], [1.52, 1.77, .15], [1.36, 1.58, .13], [1.72, 1.89, .18], [1.46, 1.55, .15],
   [.83, 1.1, .06], [0, 3.3, .12, 2.09], [1.32, 1.5, .14], [.9, 1.07, .09],
+  [.36, .44, .2], [.34, .44, .16], [0, 3.3, .12, 2.09],
 ];
 const EXTRA = {
   bus: [-.24, .25, .23, 1.79], van: [.98, 1.16, .21], lorry: [1.66, 1.84, .18, 1.93],

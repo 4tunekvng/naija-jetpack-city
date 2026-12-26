@@ -51,14 +51,38 @@ const scooter = (fine: boolean) => (w: Sewing) => {
   if (fine) { for (const e of [-1, 1]) w.tube([[e * 0.26, 1.1, -0.368], [e * 0.15, 1.106, -0.375]], 0.018, BLACK, 7); w.lump([0, 1.135, -0.385], [0.04, 0.02, 0.05], BLACK, 0.6, 8, 4); w.lump([0, 0.98, -0.425], [0.026, 0.026, 0.02], LAMP, 0.4, 8, 4); }
 };
 
-/** Kinds of two wheels: a bike of one's own, a bike for hire, a scooter for hire. */
-export const TWO = { bike: 0, hire: 1, scooter: 2 };
+// The okada: a small motorcycle on which Nigeria gets to work. Seat, bar and pegs are where a cyclist's are, so whoever rides it sits as on a bike.
+const OR = 0.3, OB: V = [0, OR, 0.66], OF: V = [0, OR, -0.68];
+const okada = (fine: boolean) => (w: Sewing) => {
+  const n = fine ? 8 : 4;
+  for (const [k, at] of [[1, OB], [2, OF]] as const) {
+    w.joint = k; ring(w, at, OR - 0.045, 0.045, BLACK, fine ? 26 : 12, fine ? 7 : 4); w.lathe([-0.06, at[1], at[2]], [1, 0, 0], [[0, 0.001], [0, 0.07], [0.12, 0.07], [0.12, 0.001]], METAL, n + 2);
+    for (let i = 0; i < (fine ? 7 : 4); i++) { const a = (i / (fine ? 7 : 4)) * Math.PI * 2; w.tube([[0, at[1], at[2]], [0, at[1] + Math.cos(a) * 0.23, at[2] + Math.sin(a) * 0.23]], 0.012, METAL, 3); }
+  }
+  w.joint = 0;
+  w.lump([0, 0.8, -0.13], [0.13, 0.12, 0.25], FRAME, 0.3, fine ? 14 : 7, fine ? 8 : 4); // the tank
+  w.lump([0, 0.86, 0.4], [0.13, 0.055, 0.42], BLACK, 0.6, fine ? 12 : 6, 5); w.lump([0, 0.68, 0.36], [0.11, 0.1, 0.3], FRAME, 0.6, n, 4); // a long seat for whoever comes along
+  w.lump([0, 0.42, -0.02], [0.13, 0.15, 0.2], METAL, 0.6, n, 4); w.lump([0, 0.62, -0.08], [0.09, 0.1, 0.11], BLACK, 0.8, n, 4);
+  w.tube([[0, 0.8, -0.4], [0, 0.5, -0.3], [0, 0.28, -0.1], [0, 0.28, 0.2]], 0.024, BLACK, n); w.tube([[0, 0.8, -0.4], [0, 0.66, 0.1], [0, 0.72, 0.7]], 0.022, BLACK, n);
+  for (const e of [-1, 1]) { w.tube([[e * 0.09, OB[1], OB[2]], [e * 0.08, 0.32, 0.12]], 0.017, METAL, n); w.tube([[e * 0.1, OB[1] + 0.02, OB[2] - 0.02], [e * 0.11, 0.7, 0.56]], 0.022, BLACK, n); w.tube([[e * 0.06, 0.29, 0.09], [e * 0.2, 0.29, 0.09]], 0.014, BLACK, 5); }
+  w.tube([[0.13, 0.4, -0.18], [0.16, 0.24, 0.05], [0.17, 0.27, 0.5], [0.18, 0.33, 0.95]], (i) => [0.018, 0.02, 0.034, 0.038][i], METAL, n);
+  w.net([-0.06, 0, 0.06].map((x) => Array.from({ length: fine ? 10 : 5 }, (_, i): V => { const a = -0.5 + (2 * i) / (fine ? 9 : 4), r = OR + 0.05 - Math.abs(x) * 0.4; return [x, OB[1] + Math.cos(a) * r, OB[2] + Math.sin(a) * r]; })), BLACK, 1, false);
+  w.lump([0, 0.7, 0.92], [0.06, 0.035, 0.03], REAR, 0.5, 8, 4); if (fine) w.tube([[-0.13, 0.86, 0.55], [-0.13, 0.95, 0.9], [0.13, 0.95, 0.9], [0.13, 0.86, 0.55]], 0.011, METAL, 5);
+  w.joint = 4;
+  for (const e of [-1, 1]) { w.tube([[e * 0.075, OF[1], OF[2]], [e * 0.075, 0.88, -0.44]], 0.02, METAL, n); if (fine) { w.tube([[e * 0.2, 1.0, -0.33], [e * 0.3, 1.2, -0.37]], 0.006, BLACK, 4); w.lump([e * 0.32, 1.23, -0.37], [0.055, 0.035, 0.012], BLACK, 0.4, 8, 4); } }
+  w.net([-0.055, 0, 0.055].map((x) => Array.from({ length: fine ? 9 : 5 }, (_, i): V => { const a = -0.9 + (1.7 * i) / (fine ? 8 : 4), r = OR + 0.05 - Math.abs(x) * 0.4; return [x, OF[1] + Math.cos(a) * r, OF[2] + Math.sin(a) * r]; })), FRAME, 1, false);
+  w.tube([[-0.35, 1.005, -0.17], [-0.22, 1.0, -0.28], [0, 0.93, -0.41], [0.22, 1.0, -0.28], [0.35, 1.005, -0.17]], 0.014, BLACK, n);
+  w.lump([0, 0.86, -0.52], [0.09, 0.09, 0.07], BLACK, 0.3, fine ? 12 : 6, 5); w.lump([0, 0.86, -0.565], [0.075, 0.075, 0.04], LAMP, 0.1, fine ? 12 : 6, 5);
+};
+
+/** Kinds of two wheels: a bike of one's own, a bike for hire, a scooter for hire, a motorcycle. */
+export const TWO = { bike: 0, hire: 1, scooter: 2, okada: 3 };
 /** All bikes and scooters that are near. Those farther off are drawn with a tenth of the triangles. */
 export class Wheels {
   readonly group = new THREE.Group(); private rows: [Many, Many][];
   constructor(near = 24, far = 160) {
     const look = alive(ROLL(BACK, FORE, R, CRANK, -0.42), 'bike', 0.45), small = alive(ROLL(SW, SF, 0.122, CRANK, -0.42), 'scooter', 0.45);
-    this.rows = [[bike(false, true), bike(false, false), look], [bike(true, true), bike(true, false), look], [scooter(true), scooter(false), small]].map((row) => { const [a, b, m] = row as [(w: Sewing) => void, (w: Sewing) => void, THREE.MeshStandardMaterial], many = (g: (w: Sewing) => void, max: number, dark: boolean) => { const q = new Many(sewn(g, INKS), m, max, dark, true, 'go', true); q.mesh.receiveShadow = true; if (dark) q.mesh.customDepthMaterial = m.userData.shade; this.group.add(q.mesh); return q; }; return [many(a, near, true), many(b, far, false)]; });
+    this.rows = [[bike(false, true), bike(false, false), look], [bike(true, true), bike(true, false), look], [scooter(true), scooter(false), small], [okada(true), okada(false), alive(ROLL(OB, OF, OR, CRANK, -0.44), 'okada', 0.4)]].map((row) => { const [a, b, m] = row as [(w: Sewing) => void, (w: Sewing) => void, THREE.MeshStandardMaterial], many = (g: (w: Sewing) => void, max: number, dark: boolean) => { const q = new Many(sewn(g, INKS), m, max, dark, true, 'go', true); q.mesh.receiveShadow = true; if (dark) q.mesh.customDepthMaterial = m.userData.shade; this.group.add(q.mesh); return q; }; return [many(a, near, true), many(b, far, false)]; });
     for (const r of this.rows) for (const m of r) m.done();
   }
   begin() { for (const r of this.rows) for (const m of r) m.n = 0; }

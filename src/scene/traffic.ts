@@ -43,12 +43,15 @@ class Trail {
 export class Traffic {
   private all: Car[] = []; private tick = 0; room = 0; honk = 0; private coats: THREE.Color[];
   /** How many of each sort there should be, from what the streets around are like. */ private quota: Partial<Record<Car['sort'], number>> = {}; private grown = false; private time = 0;
-  freeway: Freeway | null = null;
+  freeway: Freeway | null = null; private okada = false;
   constructor(private streets: Streets, private props: Props, private fleet: Fleet, private eye: Eye, most: number, private transit: Transit, private wheels: Wheels, private crowd: Crowd, private wake: Wake, private chill: number) {
     const { region, origin } = streets.world; trafficIn(region.street.taxis, region.cc, seattle(origin) ? 'WASHINGTON' : ''); this.coats = region.street.taxis.map((t) => new THREE.Color(t.body));
     for (let i = 0; i < most; i++) this.all.push(this.blank(i, 'car', i));
     for (let i = 0; i < 20; i++) this.all.push(this.blank(300 + i, 'car', DOWN + i));
-    for (let i = 0; i < 12; i++) this.all.push(this.blank(i, i % 4 === 3 ? 'scooter' : 'bike', i >> (i % 4 === 3 ? 2 : 0)));
+    // Where motorcycles are taxis they outnumber the bikes.
+    this.okada = region.cc === 'ng';
+    if (this.okada) for (let i = 0; i < 16; i++) this.all.push(this.blank(i, i > 13 ? 'bike' : 'scooter', i > 13 ? i - 14 : i));
+    else for (let i = 0; i < 12; i++) this.all.push(this.blank(i, i % 4 === 3 ? 'scooter' : 'bike', i >> (i % 4 === 3 ? 2 : 0)));
   }
   private blank(i: number, sort: Car['sort'], slot: number): Car {
     const seed = (i * 0.6180339 + 0.137) % 1, make = sort in MAKES ? MAKES[sort as Sort] : null, kind = kindOf(this.streets.world.region.cc, seed), two = sort === 'bike' || sort === 'scooter';
@@ -62,7 +65,7 @@ export class Traffic {
   /** A lone road through the desert is no place for a traffic jam. */
   count() {
     const { transit, streets } = this, q = this.quota, busy = streets.bustle(this.eye.at.x, this.eye.at.z), sum = (ok: (p: Path) => boolean) => streets.close.reduce((a, p) => a + (ok(p) ? p.len : 0), 0), side = sum((p) => p.road.rank > 1 && p.road.rank < 6 && p.road.half < 8);
-    q.bike = Math.min(9, side / 420); q.scooter = busy > 3 ? Math.min(3, side / 900) : 0;
+    q.bike = Math.min(this.okada ? 1 : 9, side / 420); q.scooter = this.okada ? Math.min(14, side / 210) : busy > 3 ? Math.min(3, side / 900) : 0;
     if (transit.lines.length && transit.coaches) {
       // The buses come with their lines, which are loaded a little later.
       if (!this.grown) { this.grown = true; let i = 100; for (const [sort, n] of Object.entries({ trolley: 5, rapid: 2, hybrid: 3, short: 2, tram: 2, train: 1, van: 3, parcel: 2, garbage: 1 }) as [Sort, number][]) for (let k = 0; k < n; k++) this.all.push(this.blank(i++, sort, k)); }
@@ -108,13 +111,13 @@ export class Traffic {
       if (streets.world.shut?.(q.x, q.z)) continue;
       if (d < Math.max(near, c.make ? c.len + 3 : 0) || d > far || this.all.some((o) => { if (o === c || !o.on) return false; for (let k = 0; k < o.parts.length; k += 4) if (Math.hypot(o.parts[k] - q.x, o.parts[k + 1] - q.z) < 3 + o.parts[k + 3] + long / (c.make ? 1.3 : 2)) return Math.abs(o.y - q.y) < 4; return false; })) continue;
       const dx = q.dx * dir, dz = q.dz * dir, base = c.base;
-      Object.assign(c, { on: p, s, dir, off, curve: null, next: null, asked: false, x: q.x, y: q.y, z: q.z, fx: q.x + dx * base, fz: q.z + dz * base, rx: q.x - dx * base, rz: q.z - dz * base, yaw: yawTo(dx, dz), want: two ? 4.2 + Math.random() * 2.4 : c.make ? c.make.wants : r.lanes?.mph ? r.lanes.mph * 0.44 + Math.random() * 2 - 1 : r.rank > 5 ? 24 : 7 + r.rank * 1.5 + Math.random() * 2.5, stuck: 0, stop: 0, blink: 0, dip: 0, lean: 0, dipV: 0, leanV: 0, steer: 0, rest: 0, served: [1e9, 0], parts: [q.x, q.z, yawTo(dx, dz), long / 2] });
+      Object.assign(c, { on: p, s, dir, off, curve: null, next: null, asked: false, x: q.x, y: q.y, z: q.z, fx: q.x + dx * base, fz: q.z + dz * base, rx: q.x - dx * base, rz: q.z - dz * base, yaw: yawTo(dx, dz), want: two ? (this.okada && c.sort === 'scooter' ? 8 + Math.random() * 4 : 4.2 + Math.random() * 2.4) : c.make ? c.make.wants : r.lanes?.mph ? r.lanes.mph * 0.44 + Math.random() * 2 - 1 : r.rank > 5 ? 24 : 7 + r.rank * 1.5 + Math.random() * 2.5, stuck: 0, stop: 0, blink: 0, dip: 0, lean: 0, dipV: 0, leanV: 0, steer: 0, rest: 0, served: [1e9, 0], parts: [q.x, q.z, yawTo(dx, dz), long / 2] });
       c.s += base * dir; c.v = c.want * 0.6;
       if (c.make) {
         // It has come along here: that is how the parts behind the first axle know where to be.
         c.trail = new Trail(c.len); for (let k = Math.ceil(c.len * 2) + 8; k >= 0; k--) { const w = c.s - (k / 2) * dir, e = clamp(w, 0, p.len), t = streets.at(p, e, off), more = Math.abs(w - e); const X = t.x - dx * more, Z = t.z - dz * more; c.trail.add(X, streets.world.floor(X, Z, t.y + 0.8).y, Z); }
         c.line = line ? line.line : -1; c.row = transit.sign(c.line); c.colour.set(c.make.colours[(c.sort === 'tram' ? c.slot + (c.line % 2) : Math.floor(Math.random() * 9)) % c.make.colours.length]);
-      } else if (two) { const who = Math.floor(Math.random() * this.crowd.cast.length), one = this.crowd.cast[who]; c.dress = dress(Math.random(), one, who, this.chill, true, one.wild || Math.random() < 0.15 ? [] : ['helmet']); c.colour.set(c.sort === 'scooter' ? 0x86b81f : BIKES[Math.floor(Math.random() * BIKES.length)]); }
+      } else if (two) { const who = Math.floor(Math.random() * this.crowd.cast.length), one = this.crowd.cast[who]; c.dress = dress(Math.random(), one, who, this.chill, true, one.wild || Math.random() < (this.okada ? 0.7 : 0.15) ? [] : ['helmet']); c.colour.set(c.sort === 'scooter' ? (this.okada ? OKADAS[Math.floor(Math.random() * OKADAS.length)] : 0x86b81f) : BIKES[Math.floor(Math.random() * BIKES.length)]); }
       if (c.sort !== 'car') return;
       // Some are taxis: many where most is going on, hardly any between quiet homes.
       const { taxis, taxi } = region.street, was = c.taxi; c.taxi = 0;
@@ -234,8 +237,8 @@ export class Traffic {
       c.parts[0] = c.x; c.parts[1] = c.z; c.parts[2] = c.yaw; c.parts[3] = c.len / 2;
       if (saved) this.yieldTo(c, saved, me);
       if (c.dress) { // Those on two wheels lean into the bend, and put a foot down when they stop.
-        const bank = clamp(-Math.atan((spin * c.v * c.v) / 9.81), -0.4, 0.4), bike = c.sort === 'bike'; c.lean += (bank - c.lean) * Math.min(1, dt * 6);
-        c.act.to(bike ? (c.v < 0.5 ? 'wait' : 'ride') : 'scoot', bike ? 0.75 : 0); c.act.step(dt, force < -0.3 || c.pitch < -0.045 ? 0 : (c.v * dt) / 5.2);
+        const bank = clamp(-Math.atan((spin * c.v * c.v) / 9.81), -0.4, 0.4), bike = c.sort === 'bike' || this.okada; c.lean += (bank - c.lean) * Math.min(1, dt * 6);
+        c.act.to(bike ? (c.v < 0.5 ? 'wait' : 'ride') : 'scoot', bike ? 0.75 : 0); c.act.step(dt, this.okada && c.sort === 'scooter' || force < -0.3 || c.pitch < -0.045 ? 0 : (c.v * dt) / 5.2);
         return;
       }
       this.fleet.moving.push({ who: c, seed: c.seed, kind: c.kind, colour: this.coat(c), x: c.x, y: c.y, z: c.z, yaw: c.yaw, pitch: c.pitch, roll: c.roll, rolled: c.rolled, brake: c.brake, driver: left ? 1 : -1, taxi: c.taxi, dip: c.dip, lean: c.lean, steer: c.steer, blink: c.blink });
@@ -279,7 +282,7 @@ export class Traffic {
     const { eye, wake } = this, { coaches } = this.transit; coaches?.begin();
     for (const c of this.all) {
       if (!c.on || !c.parts.length) continue;
-      if (c.dress) { const away = Math.hypot(c.x - eye.at.x, c.z - eye.at.z), t = -turnTo(c.yaw, yawTo(eye.at.x - c.x, eye.at.z - c.z)); if (eye.in(c.x, c.y + 0.6, c.z, 1.3)) this.wheels.put(c.sort === 'bike' ? TWO.bike : TWO.scooter, c.colour, c.x, c.y, c.z, c.yaw, away, c.pitch, c.lean, c.rolled, c.v < 0.5 ? 0.75 : c.act.t, c.steer, c); this.crowd.put(c.dress, c.act, c.x, c.y, c.z, c.yaw, away, away < 9 && Math.abs(t) < 1.6 ? clamp(t, -0.9, 0.9) * 0.7 : 0, 0, c.pitch, c.lean); continue; }
+      if (c.dress) { const away = Math.hypot(c.x - eye.at.x, c.z - eye.at.z), t = -turnTo(c.yaw, yawTo(eye.at.x - c.x, eye.at.z - c.z)); if (eye.in(c.x, c.y + 0.6, c.z, 1.3)) this.wheels.put(c.sort === 'bike' ? TWO.bike : this.okada ? TWO.okada : TWO.scooter, c.colour, c.x, c.y, c.z, c.yaw, away, c.pitch, c.lean, c.rolled, c.v < 0.5 ? 0.75 : c.act.t, c.steer, c); this.crowd.put(c.dress, c.act, c.x, c.y, c.z, c.yaw, away, away < 9 && Math.abs(t) < 1.6 ? clamp(t, -0.9, 0.9) * 0.7 : 0, 0, c.pitch, c.lean); continue; }
       if (!c.dress && Math.hypot(c.parts[0] - eye.at.x, c.parts[1] - eye.at.z) < 80 && !(Math.abs(c.y - bridge.y) > 3)) beams.push(c.parts[0], c.parts[1], c.parts[2], 1);
       const p = c.parts, k = p.length - 4, pitch = c.make ? 0 : c.pitch, up = Math.tan(pitch) * p[3], end = c.make ? c.trail!.at(c.len - 2)[1] : c.y - up; if (eye.in(p[0], c.y, p[1], c.len + 12)) { wake.front(p[0] + Math.sin(p[2]) * p[3] * 0.96, c.y + up, p[1] - Math.cos(p[2]) * p[3] * 0.96, p[2], pitch, c.wide); wake.back(p[k] - Math.sin(p[k + 2]) * p[k + 3] * 0.96, end, p[k + 1] + Math.cos(p[k + 2]) * p[k + 3] * 0.96, p[k + 2], pitch, c.wide, c.v, c.brake, c.slot); }
       if (coaches && c.trail) coaches.put({ who: c, model: c.make!.model, colour: c.colour, at: (d) => c.trail!.at(d), rolled: c.rolled, brake: c.brake > 0.5, blink: c.blink, row: c.row, poles: c.sort === 'trolley' ? this.transit.trolley.shoes : undefined });
@@ -287,4 +290,5 @@ export class Traffic {
     if (coaches) { this.transit.stand(coaches); coaches.done(); }
   }
 }
+const OKADAS = [0x9c1a16, 0x9c1a16, 0x16346e, 0x15171a, 0x0f5a3a];
 const BIKES = [0x1c4a3a, 0x7a1f1c, 0x22262a, 0x3b5d7a, 0xb8b4a8, 0xc07a1f, 0x5a5f63];

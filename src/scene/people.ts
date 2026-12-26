@@ -46,13 +46,18 @@ void hill_(inout vec3 p) { vec2 h = me_(4).xy; p.y += (p.x * h.y - p.z * h.x) * 
 vec3 hex_(float v) { vec3 c = vec3(floor(v / 65536.), mod(floor(v / 256.), 256.), mod(v, 256.)) / 255.; return c * c * (c * .305 + .682) + c * .0125; }
 `;
 
+/** 1 where the people are Nigerian: dark skin and hair, bright cloth and printed ankara. Set by dressFor(). */
+const local = { uNaija: { value: 0 } };
+/** Nigerian skin, from light to deep, as sRGB. */
+export const TONES = [0x8d5a3b, 0x7a4a2f, 0x6b3f28, 0x5a3320, 0x4a2a1b, 0x3b2116];
+const tones = TONES.map((c) => { const k = new THREE.Color(c); return `vec3(${k.r.toFixed(4)}, ${k.g.toFixed(4)}, ${k.b.toFixed(4)})`; });
 export function material(map: THREE.Texture, uniforms: Record<string, THREE.IUniform>, winter = false): THREE.MeshStandardMaterial {
   const m = moving(new THREE.MeshStandardMaterial({ map, roughness: 0.9, envMapIntensity: 0.6, alphaToCoverage: true, side: THREE.DoubleSide }));
   if (winter) m.defines = { ...m.defines, WINTER: 1 };
   m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, uniforms, back);
+    Object.assign(s.uniforms, uniforms, back, local);
     if (winter) s.vertexShader = 'uniform float uToe;\n' + s.vertexShader;
-    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${BEND} flat varying vec4 vKind; varying vec4 vDye; varying vec3 vBind; flat varying vec4 vMe;`)
+    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${BEND} flat varying vec4 vKind; varying vec4 vDye; varying vec3 vBind; flat varying vec4 vMe; flat varying float vOne;`)
       .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
         vec4 now_ = me_(0), top_ = me_(1), legs_ = me_(2), own_ = me_(3); mat4 pose = bend_(now_, own_.w);
         // Loose hair takes the light like the round head it lies on, or every strand would shine on its own.
@@ -60,7 +65,7 @@ export function material(map: THREE.Texture, uniforms: Record<string, THREE.IUni
         objectNormal = mat3(pose) * objectNormal;`)
       .replace('#include <begin_vertex>', /* glsl */ `
         vec3 bind = position; float cloth_ = mod(wear, 4.), part_ = mod(floor(wear / 4. + .01), 4.), zone_ = floor(wear / 16. + .01), style_ = floor(top_.a * .5 + .01), long_ = step(1.5, legs_.a);
-        vBind = position; vMe = vec4(me_(4).w, me_(7).xyz); vKind = vec4(cloth_, part_, zone_, 0.); vDye = vec4(0.);
+        vBind = position; vOne = fract(dot(top_.rgb + legs_.rgb * 1.7 + hex_(own_.y), vec3(17.31, 41.77, 29.13)) + own_.x * .000731); vMe = vec4(me_(4).w, me_(7).xyz); vKind = vec4(cloth_, part_, zone_, 0.); vDye = vec4(0.);
         if (zone_ > 2.5) {
           // A thing: its picture place says which colour it has and how bright.
           float ink = floor(uv.x * 16. + .5), k = uv.y * 2.; vec3 c = ink < .5 ? hex_(own_.x) : ink < 1.5 ? hex_(own_.y) : ink < 2.5 ? top_.rgb : ink < 3.5 ? vec3(.012) : ink < 4.5 ? vec3(.8, .78, .72) : ink < 5.5 ? vec3(.33, .19, .09) : ink < 6.5 ? vec3(.3) : ink < 7.5 ? vec3(.3, .12, .04) : vec3(.55, .75, 1.);
@@ -100,9 +105,18 @@ export function material(map: THREE.Texture, uniforms: Record<string, THREE.IUni
         // How far they have come since the last frame, and close by also how far each limb has.
         vec4 drift = me_(5), was_ = me_(6); ${DRIFTED} if (was_.w > .5) { vec3 old_ = (bend_(was_, own_.w) * vec4(bind, 1.)).xyz; hill_(old_); moved_ += mat3(instanceMatrix) * (transformed - old_); }`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', /* glsl */ `#include <common>
-        flat varying vec4 vKind; varying vec4 vDye; varying vec3 vBind; flat varying vec4 vMe; uniform vec2 uLight; uniform vec4 uArm; uniform float uWetness;
+        flat varying vec4 vKind; varying vec4 vDye; varying vec3 vBind; flat varying vec4 vMe; flat varying float vOne; uniform float uNaija; uniform vec2 uLight; uniform vec4 uArm; uniform float uWetness;
+        const vec3 TONES_[6] = vec3[6](${tones.join(', ')});
         float lum_(vec3 c) { return dot(c, vec3(.3, .59, .11)); } float n_(vec2 p) { return fract(sin(dot(floor(p), vec2(127.1, 311.7))) * 43758.5453); }
-        float noise_(vec2 p) { vec2 f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(n_(p), n_(p + vec2(1., 0.)), f.x), mix(n_(p + vec2(0., 1.)), n_(p + 1.), f.x), f.y); }`)
+        float noise_(vec2 p) { vec2 f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(n_(p), n_(p + vec2(1., 0.)), f.x), mix(n_(p + vec2(0., 1.)), n_(p + 1.), f.x), f.y); }
+        /** Wax print: rings, petals or lozenges in the colour of the garment and two more. */
+        vec3 ankara_(vec3 b, vec3 base, float kind) {
+          vec3 one = max(base, vec3(.05)), two = kind < .33 ? vec3(.86, .5, .03) : kind < .66 ? vec3(.02, .1, .34) : vec3(.62, .05, .03), three = kind < .5 ? vec3(.88, .82, .68) : vec3(.015, .02, .04);
+          vec2 p = vec2(b.x + sign(b.z) * .03, b.y) * 13.; p.x += .5 * mod(floor(p.y), 2.); vec2 q = fract(p) - .5; float d = length(q), a = atan(q.y, q.x);
+          if (kind < .4) return mix(mix(one, two, step(d, .4)), mix(three, one, step(d, .14)), step(d, .26));
+          if (kind < .75) return mix(mix(one, three, step(d, .3 + .13 * cos(a * 6.))), two, step(d, .13));
+          float k = abs(q.x) + abs(q.y); return mix(mix(one, three, step(k, .46)), mix(two, one, step(k, .16)), step(k, .33));
+        }`)
       .replace('#include <map_fragment>', /* glsl */ `
         // All eyes have the same place in the picture. x: from one corner to the other, y: from the brow down. The iris slides to where they look.
         // Some hair at the back of the head uses the edge of that place too, so an eye must also lie in front.
@@ -111,7 +125,8 @@ export function material(map: THREE.Texture, uniforms: Record<string, THREE.IUni
         diffuseColor.rgb = texel.rgb; diffuseColor.a = 1.; float grain = sqrt(lum_(texel.rgb)) * (part > .5 ? .0025 : .006);
         if (part > 1.5) { float a = texel.a * (1. + min(away * .03, .6)); diffuseColor.a = clamp((a - .45) / max(fwidth(a), .08) + .5, 0., 1.); if (diffuseColor.a < .02) discard; sheen_ = .75; grain = 0.;
           // It takes over how bright the painted hair under it is, or a head of curls looks like patches.
-          diffuseColor.rgb *= .92 * mix(1., clamp(lum_(textureLod(map, vec2(.748, .073), 4.).rgb) / max(lum_(textureLod(map, vMapUv, 5.).rgb), .002), .35, 1.5), .8 * near_); }
+          diffuseColor.rgb *= .92 * mix(1., clamp(lum_(textureLod(map, vec2(.748, .073), 4.).rgb) / max(lum_(textureLod(map, vMapUv, 5.).rgb), .002), .35, 1.5), .8 * near_);
+          if (uNaija > .5) diffuseColor.rgb = vec3(.021, .017, .015) * (.55 + min(1.2, lum_(diffuseColor.rgb) / max(lum_(textureLod(map, vMapUv, 5.).rgb), .004) * .6)); }
         else if (cloth_ > 8.) {
           diffuseColor.rgb = vDye.rgb; grain = 0.; float ink = floor(vDye.a + .5); sheen_ = ink < 1.5 ? .85 : ink < 2.5 ? .7 : ink < 3.5 ? .4 : ink < 5.5 ? .75 : .42;
           vec2 p = vec2(atan(vBind.x, vBind.z - uArm.z) * .1, vBind.y);
@@ -152,13 +167,18 @@ export function material(map: THREE.Texture, uniforms: Record<string, THREE.IUni
         else if (eyes) {
           // Wet, in the shade of the lids, and now and then shut for a moment. The white is no brighter than a light cheek.
           grain = 0.; sheen_ = .16; diffuseColor.rgb = max(diffuseColor.rgb * .92 / (1. + .8 * lum_(diffuseColor.rgb)), .003); diffuseColor.rgb *= (.48 + .52 * smoothstep(-.62, -.16, eye_.y)) * (.55 + .45 * (1. - smoothstep(.5, .95, abs(eye_.x))));
-          float lid = mix(-1.3, .55, vMe.w) - eye_.y; if (vMe.w > .01 && lid > 0.) { diffuseColor.rgb = texture2D(map, vec2(.8105, .13)).rgb * (.35 + .6 * smoothstep(0., .16, lid)); sheen_ = .5; }
+          float lid = mix(-1.3, .55, vMe.w) - eye_.y; if (vMe.w > .01 && lid > 0.) { diffuseColor.rgb = (uNaija > .5 ? TONES_[int(floor(vOne * 5.999))] : texture2D(map, vec2(.8105, .13)).rgb) * (.35 + .6 * smoothstep(0., .16, lid)); sheen_ = .5; }
         }
         else if (part > .5) {
           // Outside of the face, what is much darker than a cheek is hair that is painted on: dull and in strands, like the loose hair that lies over it.
           hair_ = smoothstep(.85, 1.1, length((vMapUv - vec2(.8327, .151)) / vec2(.065, .112))) * (1. - smoothstep(.195, .225, vMapUv.y)) * (1. - smoothstep(.32, .62, lum_(texel.rgb) / max(lum_(textureLod(map, vec2(.804, .172), 2.).rgb), .01)));
           float strand = .6 * noise_(vBind.xz * 520. + vBind.y * 210.) + .4 * noise_(vBind.zy * 330. + vBind.x * 90.), blush = noise_(vBind.xy * 95. + vBind.z * 60.), pore = noise_(vBind.xy * 820. + vBind.z * 500.) * near_;
           diffuseColor.rgb *= mix(mix(vec3(.95, 1.02, 1.03), vec3(1.07, .965, .95), blush) * (1. - .05 * pore), vec3(.8 + .3 * strand), hair_);
+          if (uNaija > .5) {
+            // The scan keeps its features; only how light a cheek is comes from the list. What is much redder than a cheek is a lip.
+            vec3 cheek = max(textureLod(map, vec2(.804, .172), 2.).rgb, .004), tone = TONES_[int(floor(vOne * 5.999))], feature = clamp(diffuseColor.rgb / cheek, .12, 1.5);
+            diffuseColor.rgb = mix(tone * mix(vec3(lum_(feature)), feature, .5), vec3(.018, .015, .013) * (.7 + .6 * strand), hair_);
+          }
           sheen_ = mix(.5 + .08 * pore, .8, hair_); rise_ = mix(.00008 * pore, .0008 * strand * near_, hair_);
         }
         else if (cloth_ > .5 && cloth_ < 1.5 && style_ > .5) {
@@ -192,6 +212,7 @@ export function material(map: THREE.Texture, uniforms: Record<string, THREE.IUni
         }
         else if (cloth_ > .5) {
           diffuseColor.rgb = cloth_ > 1.5 && style_ > .5 ? vDye.rgb * (.8 + .4 * noise_(vBind.xy * 60.)) : mix(texel.rgb, vDye.rgb * min(lum_(texel.rgb) / (cloth_ < 1.5 ? uLight.x : uLight.y), 3.2), texel.a * vDye.a);
+          if (uNaija > .5 && cloth_ < 1.5 && fract(vOne * 7.) < .45) diffuseColor.rgb = ankara_(vBind, vDye.rgb, fract(vOne * 53.)) * clamp(lum_(texel.rgb) / uLight.x, .45, 1.5);
           sheen_ = .9 - .3 * uWetness * step(1.5, cloth_); rise_ = .0006 * n_(vBind.xy * 900.) * near_;
         } else sheen_ = .6;`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = sheen_;')
@@ -278,6 +299,10 @@ const winterFolk = once(async () => load(await import('./skiwear')), plan.folk >
 const TOPS = [0x23262b, 0x2b3445, 0x3d434a, 0x5b4a3a, 0x8a7a62, 0x4a5240, 0x6b2f33, 0xb8b2a4, 0x46627c, 0x1b1c1f, 0x7d8288, 0xa9713d, 0x2f4f4a, 0xcfcabd], LEGS = [0x1c1e22, 0x2c3a52, 0x3f5270, 0x55503f, 0x8b8069, 0x2a2b2d, 0x4a4d52, 0x36302a];
 /** What keeps people warm and dry: down, a shell, fleece. */
 const COATS = [[0x17191c, 0x1f2a3a, 0x3b4038, 0x5a2426, 0x2b2d30, 0x6d6a5e, 0x1d3a3c, 0x8a5a2c], [0x1d2a3c, 0x22262b, 0x35503f, 0x20555c, 0x9a3a22, 0xc79a2e, 0x4b5a68, 0x2f3a2c, 0x6f7a80], [0x3a4148, 0x54493a, 0x2e4438, 0x7a7468, 0x25303e, 0x6a3530, 0xa39a86]];
+/** What people wear in the heat of Lagos: white and bright shirts, football green, lace. */
+const NAIJA_TOPS = [0xe9e6dc, 0xf0efe9, 0x0b6b3a, 0x1c4fa0, 0xc4262a, 0xe0a21a, 0x7c2b86, 0xd2571e, 0x14808a, 0xc23d78, 0x23262b, 0x8fbfd8, 0xe8d9a8, 0x5a7d2c], NAIJA_LEGS = [0x1c1e22, 0x22304a, 0x34486a, 0x4a3a28, 0x8b8069, 0x20242a, 0x5a2030, 0xd9d4c4];
+/** Every person who is dressed from now on is dressed for this country. */
+export function dressFor(cc: string) { local.uNaija.value = cc === 'ng' ? 1 : 0; }
 const HATS = [0x22252a, 0x7a2f2a, 0x33475a, 0x8a7a3e, 0x4a4d50, 0x2f4a3c, 0xa9a294, 0xb5652b, 0x1b2230], BAGS = [0x1d1f22, 0x2b3a4c, 0x5a4a34, 0x3c4a3a, 0x6b3a2c, 0x4b4e52, 0x8a6a44, 0x20474a], HELMETS = [0xe6e6e2, 0x1b1d20, 0x9fb23a, 0x2d5f86, 0xb8402c, 0x5b6066];
 const inkOf = new THREE.Color(), pick = (l: number[], k: number) => l[Math.min(l.length - 1, Math.floor(k * l.length))];
 
@@ -286,9 +311,9 @@ export interface Dress { who: number; size: number; /** Colours, one after the o
 /** chill: how many wear a jacket, from 0 to 1. sporty: for runners and riders. */
 export function dress(seed: number, p: Person, who: number, chill: number, sporty = false, has: Item[] = []): Dress {
   const h = (k: number) => hash(Math.floor(seed * 1e6), k), ink = new Float32Array(10), warm = h(1) < chill, style = !warm ? 0 : sporty ? (h(2) < 0.7 ? 2 : 3) : h(2) < 0.36 ? 1 : h(2) < 0.72 ? 2 : 3;
-  // Every third garment stays as it was.
-  const top = style ? pick(COATS[style - 1], h(3)) : pick(TOPS, h(3)), legs = pick(LEGS, h(4)), long = chill === 1 || warm && !(p.woman && h(5) < 0.3);
-  inkOf.set(top).toArray(ink, 0); ink[3] = style * 2 + (style ? 1 : h(6) < 0.34 || p.dye[0] < 0.6 ? 0 : 1);
+  // Every third garment stays as it was. In Nigeria all of them are dyed, for the scans came in autumn clothes.
+  const naija = local.uNaija.value > 0, top = style ? pick(COATS[style - 1], h(3)) : pick(naija ? NAIJA_TOPS : TOPS, h(3)), legs = pick(naija ? NAIJA_LEGS : LEGS, h(4)), long = chill === 1 || warm && !(p.woman && h(5) < 0.3);
+  inkOf.set(top).toArray(ink, 0); ink[3] = style * 2 + (style ? 1 : !naija && h(6) < 0.34 || p.dye[0] < 0.6 ? 0 : 1);
   inkOf.set(legs).toArray(ink, 4); ink[7] = (long ? 2 : 0) + (h(7) < 0.34 || !(p.dye[1] >= 0.6) ? 0 : 1);
   const items = new Set(has); let hat = pick(HATS, h(8));
   if (items.has('helmet')) hat = pick(HELMETS, h(8));

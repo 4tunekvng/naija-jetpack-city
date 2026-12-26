@@ -52,13 +52,13 @@ const TAXIS: [string, Taxi[], number][] = [
   ['hk mo', [roofed(0xb01f1c, 0xc9ccca)], 0.34], ['cn', [{ body: 0x2c7f94, two: 0xd9b24a, where: 'stripe' }, { body: 0x9c2a22, two: 0xd9b24a, where: 'stripe' }], 0.2], ['sg', [plain(0x1f4fa0), plain(YELLOW)], 0.2],
   ['th', [roofed(0x2f8a45, YELLOW), plain(0xd4508c), plain(0xd9742a)], 0.28], ['in bd pk', [roofed(INK, YELLOW), plain(WHITES)], 0.24], ['vn ph id my kh', [plain(WHITES), plain(0x2f8a5a), plain(0x2f7fb0)], 0.15],
   ['br', [plain(WHITES)], 0.13], ['ar cl uy', [roofed(INK, YELLOW)], 0.28], ['mx', [roofed(WHITES, 0xc4327c)], 0.2], ['pe bo', [plain(WHITES), plain(YELLOW)], 0.2], ['cu', [plain(YELLOW)], 0.15],
-  ['ae qa om bh kw sa', [roofed(IVORY, 0xa8261f)], 0.18], ['eg', [{ body: WHITES, two: INK, where: 'stripe' }], 0.22], ['ma tn dz', [plain(0xc9a06a), plain(0xa8261f)], 0.2], ['za ke ng gh', [{ body: WHITES, two: YELLOW, where: 'stripe' }], 0.12],
+  ['ae qa om bh kw sa', [roofed(IVORY, 0xa8261f)], 0.18], ['eg', [{ body: WHITES, two: INK, where: 'stripe' }], 0.22], ['ma tn dz', [plain(0xc9a06a), plain(0xa8261f)], 0.2], ['ng', [{ body: YELLOW, two: INK, where: 'stripe' }, plain(WHITES)], 0.16], ['za ke gh', [{ body: WHITES, two: YELLOW, where: 'stripe' }], 0.12],
   ['au nz', [plain(WHITES), plain(0xb9bcbc)], 0.1], ['il jo lb', [plain(WHITES)], 0.13],
 ];
 const POLES: [string, Street['poles']][] = [
   ['jp', { share: 0.88, town: true, wood: false }], ['us ca', { share: 0.42, town: false, wood: true }], ['au nz', { share: 0.5, town: false, wood: true }],
   ['th vn ph id kh la mm in pk bd np lk', { share: 0.75, town: true, wood: false }], ['kr tw my', { share: 0.4, town: true, wood: false }],
-  ['br mx co pe ec bo ve py cl ar uy gt hn sv ni cr pa do cu', { share: 0.6, town: true, wood: false }], ['za ke ng gh eg ma dz tn jo lb', { share: 0.3, town: false, wood: false }],
+  ['br mx co pe ec bo ve py cl ar uy gt hn sv ni cr pa do cu', { share: 0.6, town: true, wood: false }], ['ng', { share: 0.8, town: true, wood: false }], ['za ke gh eg ma dz tn jo lb', { share: 0.3, town: false, wood: false }],
 ];
 const TERRACE: [string, number][] = [['us ca au nz', 0.35], ['jp kr tw hk mo cn', 0.12], ['fr it es pt gr nl be lu dk de at ch se no cz pl hu hr si mt ad mc sm va ro bg rs ee lv lt il lb', 0.85], ['gb ie fi is', 0.5]];
 const BIKES: [string, number][] = [['nl', 1], ['dk', 0.8], ['be de', 0.3], ['se ch fi', 0.25], ['at no jp cn tw', 0.16], ['fr it es gb', 0.06]];
