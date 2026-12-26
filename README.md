@@ -1,41 +1,32 @@
-# Jetpack City
+# Naija Jetpack City
 
-Ride a bike or fly a jetpack through a real city, right in your browser. Start in Seattle, or search for any other city or address and ride there. Nothing to install, no account. It works on computers and phones, and looks best on a computer.
+Ride a bike or fly a jetpack through Lagos and seven other Nigerian cities, right in your browser. Nothing to install, no account. It works on computers and phones, and looks best on a computer.
 
-**[Start riding in Seattle](https://jetpackcity.com)** &nbsp;·&nbsp; **[Add your own city](#add-your-own-city)**
+This is a Nigerian edition of [Jetpack City](https://github.com/dannomayernotabot/jetpack-city) by [Danno](https://github.com/dannomayernotabot), who made the game and gave it away under the MIT License. The original can open Lagos too. What this edition adds is below.
 
-https://github.com/user-attachments/assets/680404b1-f46d-4607-a99d-ca63190c331c
+![Danfos, kekes and street stalls at Tinubu Square, Lagos](docs/lagos-street.jpg)
 
-## Add your own city
+## What is different here
 
-**Give one prompt to your AI agent. It does all the work.** We expect nothing else from you. No coding, no design.
-
-1. **Copy this prompt** and replace `<city>` with the city, region and country.
-
-   ```text
-   Add <city>. Clone https://github.com/dannomayernotabot/jetpack-city and follow cities/README.md, setup included.
-   Check sights and ordinary streets against real photos and open data, and keep fixing until two fresh rounds find no obvious flaws.
-   Do all the work yourself. Ask me only for a sign-in or my OK, then open a pull request.
-   ```
-
-2. **Paste it into any AI coding agent** on your computer: Codex, Cursor, Claude Code, Gemini CLI, GitHub Copilot or any other. A plain chat can’t do it.
-
-**That’s it, you’re done.** Your agent builds and tests the city, shows you pictures, asks for your OK and sends it to us through GitHub. No GitHub account? Your agent shows you where to make a free one. We review the city, then it joins the menu.
-
-### Why we need your help
-
-You can already ride in any city, but only a few feel like the real place. We want to add many more over time. That’s a lot of work, even for an AI agent. It has to learn what the place is known for, model the landmarks, ride around and fix whatever looks wrong. All of that uses up tokens, the units AI use is measured in, and ours aren’t unlimited.
-
-So if you have tokens to spare, give them to a city you love.
+- **Traffic.** Yellow danfo buses with black stripes, yellow kekes (three-wheelers) and okadas (motorcycle taxis) with riders. Parts of the real Lagos restrict okadas and kekes; the game does not follow those rules.
+- **People.** Darker skin, dark hair, and clothes that include wax prints.
+- **Street trade.** Fruit, cold drinks and phone credit under big umbrellas, close to the shops, with somebody behind each table.
+- **Buildings.** Cream, white and ochre walls, zinc roofs in rust and grey, power lines on poles. Kano is drier and browner than Lagos.
+- **Six Lagos landmarks made by hand.** The National Theatre, the Lekki-Ikoyi Link Bridge, NECOM House, the Lagos Central Mosque, the Cathedral Church of Christ and Tafawa Balewa Square.
+- **Makoko.** Walkways on posts around the houses in the lagoon, and canoes between them.
 
 ## Where you can ride
 
-| Seattle | Steamboat Springs, Colorado |
+| City | State of it |
 | --- | --- |
-| ![The Space Needle, downtown Seattle and Mount Rainier from Kerry Park](docs/kerry-park.jpg) | ![Snow on Ninth Street in Steamboat Springs, with Howelsen Hill at its end](docs/steamboat-springs.jpg) |
-| Where most of our work goes: Pike Place Market, the Space Needle, a football game at Lumen Field, the Ballard Locks and more. | Downtown, the ski hills and the hot springs. [Find your way around](docs/steamboat-springs.md). |
+| Lagos | Fifteen sights, six of them made by hand |
+| Abuja, Ibadan, Port Harcourt, Kano, Benin City, Enugu, Calabar | Ten or more sights each. Buildings come from open map data; nothing is made by hand yet |
 
-New York and Detroit have early versions. Everywhere else, the game builds the streets, hills and buildings from open map data while you ride.
+Every other city in the world can be found by search. The game builds its streets, hills and buildings from open map data while you ride.
+
+| | |
+| --- | --- |
+| ![The Lekki-Ikoyi Link Bridge](docs/lekki-ikoyi.jpg) | ![The National Theatre, Lagos](docs/national-theatre.jpg) |
 
 ## Riding
 
@@ -63,8 +54,8 @@ The link button copies a link to where you are.
 You need [Node.js](https://nodejs.org/) 22.12 or newer.
 
 ```sh
-git clone https://github.com/dannomayernotabot/jetpack-city.git
-cd jetpack-city
+git clone https://github.com/4tunekvng/naija-jetpack-city.git
+cd naija-jetpack-city
 npm install
 npm run dev
 ```
@@ -76,8 +67,7 @@ npm run dev
 - **It does not start.** Use an up-to-date browser. The game needs WebGL 2. If it says so, turn on graphics acceleration in your browser’s settings or try another browser.
 - **The page stops on a phone.** Close other tabs and apps, then open it again. It starts with less detail after that.
 - **The city does not load.** The map comes from free public servers that are sometimes busy. Wait a moment and press **Try again**.
-- **You found a mistake.** [Open an issue](https://github.com/dannomayernotabot/jetpack-city/issues/new) and paste what the link button copies, so that we see the same spot. Wrong streets and missing houses are best fixed in [OpenStreetMap](https://www.openstreetmap.org/).
-- **You want a city but can’t add it yourself.** [Request it here](https://github.com/dannomayernotabot/jetpack-city/issues/new?template=city.yml).
+- **You found a mistake.** [Open an issue](https://github.com/4tunekvng/naija-jetpack-city/issues/new) and paste what the link button copies, so that we see the same spot. Wrong streets and missing houses are best fixed in [OpenStreetMap](https://www.openstreetmap.org/).
 
 ## Privacy
 
@@ -86,6 +76,8 @@ This site sets no cookies and does no tracking, and its author sees nothing abou
 The pages are hosted by GitHub Pages, and your browser talks directly to the services listed below. All of them see your IP address. The map services also see which parts of the map you load. The search service, Photon, sees what you type or the coordinates you enter. If you search on the large map, it also sees roughly where you are in the city. When we have no list of landmarks for a city, your browser also asks Wikipedia for the sights around you, so Wikipedia sees which area you are in.
 
 ## Data and thanks
+
+The game is [Jetpack City](https://github.com/dannomayernotabot/jetpack-city) by Danno (MIT). The Nigerian landmarks, vehicles and stalls were modelled for this edition from map outlines and by looking at public photos; no photo or model was copied.
 
 Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). The idea comes from [bikearoundnyc.com](https://bikearoundnyc.com) and [ridearoundsf.com](https://ridearoundsf.com). Go ride those too. This project shares no code or art with them.
 

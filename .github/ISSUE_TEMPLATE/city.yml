@@ -6,7 +6,7 @@ body:
     id: city
     attributes:
       label: City, region and country
-      placeholder: Portland, Oregon, United States
+      placeholder: Jos, Plateau, Nigeria
     validations:
       required: true
   - type: textarea

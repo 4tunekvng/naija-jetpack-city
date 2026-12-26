@@ -60,7 +60,7 @@ function lazy(): Plugin {
   };
 }
 
-// Relative paths, so the build works at any address (GitHub Pages serves it from /jetpack-city/).
+// Relative paths, so the build works at any address (GitHub Pages serves it from /naija-jetpack-city/).
 export default defineConfig({
   base: './',
   define: { __CITY_DATA__: JSON.stringify(coverage()) },

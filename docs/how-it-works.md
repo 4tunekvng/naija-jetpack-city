@@ -52,7 +52,7 @@ Made up, because open maps do not have it:
 - **Lamps, signals and parked cars.** They stand where they plausibly would. In car parks the lanes are on the map and the asphalt in the photo, but the bays and the cars in them are made up. Which cars you meet depends on the country: pickups in the United States, small cars in Europe and Japan.
 - **Traffic and people.** Nobody you meet lives there. The crowd is made of fourteen people in clothes of different colors.
 
-Many landmarks are modelled by hand, most of them in Seattle and Steamboat Springs. All others are only as good as their outlines on the map, until somebody [adds them](../README.md#add-your-own-city).
+Many landmarks are modelled by hand, most of them in Seattle and Steamboat Springs, and six in Lagos. All others are only as good as their outlines on the map.
 
 If something in your city is missing or wrong, you can fix it at [OpenStreetMap](https://www.openstreetmap.org/). The change shows up here after the map tiles are next rebuilt.
 
@@ -65,7 +65,7 @@ Houses, trees, lamps and parked cars are solid. You can ride into them, but not 
 The link button copies a link to where you are. You can write such a link by hand too. It holds the latitude, the longitude, the compass direction to look in, the country code and a name. You start on the nearest street; put a `!` after the direction to stand on that very spot instead. Write `town` in place of the direction to start in the middle of town:
 
 ```
-https://dannomayernotabot.github.io/jetpack-city/#47.60932,-122.33942,239,us,Seattle
+https://4tunekvng.github.io/naija-jetpack-city/#6.45354,3.38913,47,ng,Lagos
 ```
 
 ## Building and testing
