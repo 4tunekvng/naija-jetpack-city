@@ -18,11 +18,11 @@ Use Git, Node 24 with npm, Chrome with WebGL2, internet for the maps and the Git
 git clone https://github.com/4tunekvng/naija-jetpack-city
 cd naija-jetpack-city
 npm install
-npm run city -- new "Portland, Oregon"
+npm run city -- new "Jos, Nigeria"
 git switch -c city/portland-oregon
 ```
 
-Replace Portland with your city. Use the folder name printed by `new` (the **slug**) for the branch and city commands. For an existing folder, skip `new`. If a built-in city has the slug but no folder, pick another slug with `npm run city -- new "Chicago" chicago-city`.
+Replace Jos with your city. The menu lists Nigerian cities only; a city elsewhere can be found by search. Use the folder name printed by `new` (the **slug**) for the branch and city commands. For an existing folder, skip `new`. If a built-in city has the slug but no folder, pick another slug with `npm run city -- new "Chicago" chicago-city`.
 
 **Change only these files in `cities/<slug>/` and the data command’s output in `public/<slug>/`.** The game finds them automatically. Keep pictures and long reports in the ignored `city-pictures/<slug>/`. Group credits by source.
 

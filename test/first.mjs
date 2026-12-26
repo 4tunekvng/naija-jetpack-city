@@ -1,4 +1,4 @@
-// A first visit to Seattle on a Mac. Serve a production build, then run node test/first.mjs <base url>.
+// A first visit to Lagos on a Mac. Serve a production build, then run node test/first.mjs <base url>.
 // QUEUE can name a module that waits for a turn at the graphics card.
 import { loadavg } from 'node:os';
 import { chromium } from 'playwright-core';

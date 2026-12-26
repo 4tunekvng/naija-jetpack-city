@@ -10,10 +10,10 @@ This is a Nigerian edition of [Jetpack City](https://github.com/dannomayernotabo
 
 - **Traffic.** Yellow danfo buses with black stripes, yellow kekes (three-wheelers) and okadas (motorcycle taxis) with riders. Parts of the real Lagos restrict okadas and kekes; the game does not follow those rules.
 - **People.** Darker skin, dark hair, and clothes that include wax prints.
-- **Street trade.** Fruit, cold drinks and phone credit under big umbrellas, close to the shops, with somebody behind each table.
+- **Street trade.** Fruit, cold drinks and phone credit under big umbrellas, close to the shops, with a seller behind many of them.
 - **Buildings.** Cream, white and ochre walls, zinc roofs in rust and grey, power lines on poles. Kano is drier and browner than Lagos.
 - **Six Lagos landmarks made by hand.** The National Theatre, the Lekki-Ikoyi Link Bridge, NECOM House, the Lagos Central Mosque, the Cathedral Church of Christ and Tafawa Balewa Square.
-- **Makoko.** Walkways on posts around the houses in the lagoon, and canoes between them.
+- **Makoko.** The map draws this quarter as dry land. Here the lagoon runs between plank houses. On a computer there are also walkways on posts, and canoes.
 
 ## Where you can ride
 
