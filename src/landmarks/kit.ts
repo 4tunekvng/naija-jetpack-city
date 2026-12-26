@@ -14,6 +14,16 @@ export type Parts = THREE.BufferGeometry[];
 /** A round body: pairs of radius and height, from the bottom up. */
 export const lathe = (line: P2[], colour: number, n = 48, from = 0, sweep = Math.PI * 2) => dye(new THREE.LatheGeometry(line.map(([r, y]) => new THREE.Vector2(r, y)), n, from, sweep), colour);
 
+/** Surfaces between rows of points. */
+export function skin(rows: P3[][], colour: number, closed = false): THREE.BufferGeometry {
+  const pos: number[] = [];
+  for (let j = 0; j + 1 < rows.length; j++) for (let i = 0; i < rows[j].length - (closed ? 0 : 1); i++) {
+    const k = (i + 1) % rows[j].length, a = rows[j][i], b = rows[j][k], c = rows[j + 1][k], d = rows[j + 1][i];
+    pos.push(...a, ...b, ...c, ...a, ...c, ...d);
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.computeVertexNormals();
+  return dye(g, colour);
+}
 const area = (p: P2[]) => p.reduce((a, [x, z], i) => { const [u, v] = p[(i + 1) % p.length]; return a + x * v - u * z; }, 0) / 2;
 /** A body with the outline `ring` (x, z) from y0 up to y1. With `top` it ends in another outline of as many points: a pyramid, a spire, a tower that leans in. */
 export function prism(ring: P2[], y0: number, y1: number, colour: number, top: P2[] = ring): THREE.BufferGeometry {

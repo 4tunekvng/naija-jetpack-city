@@ -137,29 +137,7 @@ body:has(#panel:not([hidden])) #cover > * { visibility: hidden; }
 @media (max-height: 720px) { #panel { padding-top: 3vh; } }
 #panel .fine { padding: 0 10px 4px; margin-top: -4px; font-size: 12.5px; color: var(--faint); }
 /* Right below the search, whatever is on show underneath. */
-#add { padding: 9px 18px; border-radius: 0; border-bottom: 1px solid var(--line); }
-#add small { white-space: normal; }
-#add .tile { color: var(--accent); }
-#add > svg { color: var(--faint); }
-#adding { padding: 4px 10px 12px; font-size: 14px; line-height: 1.5; }
-#adding header { display: flex; align-items: center; gap: 4px; margin: 0 0 6px -8px; }
-#adding h3 { padding: 0; font-size: 13.5px; font-weight: 550; color: var(--soft); }
-#adding p { color: var(--soft); }
-#adding li p { margin-top: -5px; }
-#adding .lead strong { display: block; margin-bottom: 2px; font-size: 17px; line-height: 1.35; font-weight: 640; letter-spacing: -.012em; color: var(--ink); }
-#adding ol { display: grid; gap: clamp(11px, 2.4vh, 20px); margin: 14px 0; padding: 0; list-style: none; counter-reset: step; }
-#adding li { position: relative; padding-left: 38px; counter-increment: step; }
-#adding li::before { content: counter(step); position: absolute; left: 0; top: -2px; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--ink); color: #fff; font-size: 13px; font-weight: 600; }
-#adding label, #adding li strong { display: block; margin-bottom: 7px; font-size: 14.5px; font-weight: 600; color: var(--ink); }
-#adding .done::before { content: '✓'; background: var(--accent); }
-#adding .fine { padding: 0; margin: 0; color: var(--soft); }
 #body:has(#adding:not([hidden])) { max-height: min(700px, 94vh); padding: 14px 18px; }
-#addcity { width: 100%; height: 40px; padding: 0 12px; border: 0; border-radius: 9px; box-shadow: inset 0 0 0 1px rgb(18 26 40 / .16); font: inherit; font-size: 16px; color: var(--ink); background: #fff; user-select: text; -webkit-user-select: text; }
-#addcity:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
-#prompt { margin: 0 0 10px; padding: 10px 12px; border-radius: 9px; background: #f5f7f9; font: inherit; font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
-#addcopy { height: 36px; min-width: 116px; padding: 0 16px; border-radius: 9px; background: var(--accent); color: #fff; font-weight: 550; }
-#addcopy:hover { background: #095c42; }
-#addguide { color: var(--soft); text-underline-offset: 3px; }
 
 /* While riding. */
 #hud { opacity: 0; transition: opacity .6s; pointer-events: none; color: #fff; }
@@ -252,7 +230,6 @@ body:has(#panel:not([hidden])) #cover > * { visibility: hidden; }
   #panel { padding: 12px; }
   #body { max-height: calc(100dvh - 90px); }
   #body:has(#adding:not([hidden])) { max-height: calc(100dvh - 24px); }
-  #addcopy { min-height: 44px; }
   #guide { width: auto; right: var(--edge); max-height: 56dvh; }
   /* Below the round map, and the street is not said twice. */
   #hud #arrive { top: 202px; left: 50%; }

@@ -3,26 +3,35 @@ import { readCities } from '../src/city';
 import { landmarksNear } from '../src/landmarks';
 import { CITIES, FOLDERS, HOME, READY, SOON, stopsOf } from '../src/places';
 
-it('keeps the menu and the sights together when a city moves to a folder', () => {
-  const detroit = FOLDERS.get('detroit')!;
+const HELD = ['lagos', 'abuja', 'ibadan', 'port-harcourt', 'kano', 'benin', 'enugu', 'calabar'];
+
+it('starts in Lagos and keeps the menu to the cities of Nigeria', () => {
+  expect(HOME).toBe(FOLDERS.get('lagos')!.start);
   expect(READY[0]).toBe(HOME);
-  expect(detroit.state === 'soon' ? SOON : READY).toContain(detroit.start);
-  expect(CITIES.filter((c) => c.name === 'Detroit')).toEqual([detroit.start]);
-  expect(stopsOf(detroit.start)).toBe(detroit.stops);
+  const menu = [...READY, ...SOON];
+  expect(menu.every((c) => c.cc === 'ng')).toBe(true);
+  for (const slug of HELD) expect(menu, slug).toContain(FOLDERS.get(slug)!.start);
+  expect(new Set(CITIES).size).toBe(CITIES.length);
+  expect(CITIES.slice(0, menu.length)).toEqual(menu);
 });
 
-it('offers Steamboat after Seattle and keeps addresses after its landmarks', () => {
-  const city = FOLDERS.get('steamboat-springs')!;
-  expect(READY[1]).toBe(city.start);
-  const stops = stopsOf(city.start);
-  expect(stops.findIndex((s) => s.everyday)).toBe(15);
-  expect(stops.slice(15)).toHaveLength(33);
-  expect(stops.slice(15).every((s) => s.everyday)).toBe(true);
+it('keeps the cities of the original in the search, off the menu', () => {
+  const city = FOLDERS.get('steamboat-springs')!, detroit = FOLDERS.get('detroit')!;
+  expect(CITIES).toContain(city.start);
+  expect(CITIES.filter((c) => c.name === 'Detroit')).toEqual([detroit.start]);
+  expect(stopsOf(detroit.start)).toBe(detroit.stops);
+  expect(stopsOf(city.start).slice(15).every((s) => s.everyday)).toBe(true);
+});
+
+it('names every hand-built model of Lagos in the list of sights', async () => {
+  const marks = (await import('../cities/lagos/landmarks')).default, names = FOLDERS.get('lagos')!.stops.map((s) => s.name);
+  expect(marks.length).toBeGreaterThanOrEqual(6);
+  for (const m of marks) expect(names, m.name).toContain(m.name);
 });
 
 it('catches a slug already on the menu and a misplaced sight before showing a ride', () => {
   const city = FOLDERS.get('detroit')!;
-  expect(() => readCities([HOME], { 'seattle/city.ts': { default: city } })).toThrow(/already in use/);
+  expect(() => readCities([HOME], { 'lagos/city.ts': { default: city } })).toThrow(/already in use/);
   const stops = [{ ...city.stops[0], lat: city.start.lat + 2 }];
   expect(() => readCities([], { 'detroit/city.ts': { default: { ...city, stops } } })).toThrow(/Campus Martius.*km away/);
 });

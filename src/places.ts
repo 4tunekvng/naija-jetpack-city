@@ -5,11 +5,10 @@ import type { Kind, Sight } from './guide';
 export interface Place { name: string; lat: number; lon: number; cc: string; /** Compass bearing to look along at the start. */ look?: number; /** The point is something to look at, not where to stand. */ see?: boolean; /** Stand right there, even if it is not a street. Without a bearing the spot may be in a house or on water, and the nearest open ground is meant. */ exact?: boolean; /** Up on the bridge there, not below it. */ top?: boolean; /** The name of a whole town: begin where most is going on. */ town?: boolean; /** Keep the search result until the first streets are ready. */ result?: Stop;
   /** From the bicycle to the subject, metres east and south, then degrees up. */ aim?: [number, number, number] }
 
-export const HOME: Place = { name: 'Seattle', lat: 47.60932, lon: -122.33942, cc: 'us', look: 239 };
 
 /** Good corners to start from in some well-mapped cities. */
 const existing: Place[] = [
-  HOME,
+  { name: 'Seattle', lat: 47.60932, lon: -122.33942, cc: 'us', look: 239 },
   { name: 'New York', lat: 40.74185, lon: -73.98935, cc: 'us', look: 209 },
   { name: 'San Francisco', lat: 37.79205, lon: -122.41035, cc: 'us', look: 81 },
   { name: 'Los Angeles', lat: 34.05568, lon: -118.24876, cc: 'us', look: 214 },
@@ -29,11 +28,12 @@ const existing: Place[] = [
 
 export const FOLDERS = readCities(existing, import.meta.glob<{ default: City }>('../cities/*/city.ts', { eager: true }));
 const added = [...FOLDERS.values()];
-export const READY: Place[] = [HOME, ...added.filter((c) => c.state === 'ready').map((c) => c.start)];
-/** The menu promises only what is really next. The others stay in the search, with their good corner and their places to see. */
-const NEXT = ['New York'];
-export const SOON: Place[] = [...existing.filter((c) => NEXT.includes(c.name)), ...added.filter((c) => c.state === 'soon').map((c) => c.start)];
-export const CITIES: Place[] = [...new Set([...READY, ...existing, ...SOON])];
+export const HOME: Place = FOLDERS.get('lagos')!.start;
+const nigerian = added.filter((c) => c.start.cc === 'ng');
+export const READY: Place[] = nigerian.filter((c) => c.state === 'ready').map((c) => c.start);
+/** The menu holds the cities of Nigeria. All others stay in the search, with their good corner and their places to see. */
+export const SOON: Place[] = nigerian.filter((c) => c.state === 'soon').map((c) => c.start);
+export const CITIES: Place[] = [...new Set([...READY, ...SOON, ...existing, ...added.map((c) => c.start)])];
 
 /** A place to jump to. With a bearing it says where to stand, without one a street with a good view of it is looked for. */
 export interface Stop extends Sight {

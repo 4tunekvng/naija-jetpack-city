@@ -17,7 +17,7 @@ interface Walker { on: Path | null; job: 'walk' | 'run' | 'stand' | 'talk'; /** 
 /** Somebody on a bench or a chair. They come with the seat, and go with it. */
 interface Sitter { x: number; y: number; z: number; yaw: number; act: Act; dress: Dress; more: number; look: number; seen: number; /** Who sits across the table. */ to?: Sitter; table: boolean; seed: number }
 /** A place where people wait for something, and what they look at. */
-export interface Spot { x: number; z: number; yaw: number; many: number }
+export interface Spot { x: number; z: number; yaw: number; many: number; /** Behind a stall: they keep to that very place. */ sells?: boolean }
 export interface Me { x: number; y: number; z: number; yaw: number; v: number; /** On a bridge. */ deck?: boolean }
 
 const CARRY = bit('skis') | bit('board');
@@ -103,8 +103,8 @@ export class Walkers {
     }
     // Some wait for the bus.
     const spot = this.spots.length && Math.random() < (snow && this.resort(me.x, me.z) ? .48 : .2) ? one(this.spots) : null, there = spot && Math.hypot(spot.x - me.x, spot.z - me.z);
-    if (spot && this.paths.length && there! > near && there! < far && this.all.filter((o) => o.on && Math.hypot(o.x - spot.x, o.z - spot.z) < 4).length < spot.many) {
-      const a = (Math.random() - 0.5) * 5, b = Math.random() * 1.1, x = spot.x + Math.cos(spot.yaw) * a - Math.sin(spot.yaw) * b, z = spot.z + Math.sin(spot.yaw) * a + Math.cos(spot.yaw) * b;
+    if (spot && this.paths.length && there! > near && there! < far && this.all.filter((o) => o.on && Math.hypot(o.x - spot.x, o.z - spot.z) < (spot.sells ? 1 : 4)).length < spot.many) {
+      const a = spot.sells ? (Math.random() - 0.5) * 0.7 : (Math.random() - 0.5) * 5, b = spot.sells ? 0 : Math.random() * 1.1, x = spot.x + Math.cos(spot.yaw) * a - Math.sin(spot.yaw) * b, z = spot.z + Math.sin(spot.yaw) * a + Math.cos(spot.yaw) * b;
       if (this.free(x, z, m, snow ? 1.15 : 0.6)) { this.post(m, x, z, spot.yaw + (Math.random() - 0.5) * 1.2, rain && Math.random() < 0.6 ? 'brolly' : one<Doing>(['read', 'read', 'standL', 'pockets', 'drink', 'folded']), this.paths[0]); return; }
     }
     for (let go = 0; go < 6 && this.paths.length; go++) {

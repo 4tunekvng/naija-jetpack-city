@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#3f7fc4">
-<title>Jetpack City</title>
-<meta name="description" content="Bike or fly a jetpack through Seattle, or go back to a place you love in any city. Built live in your browser from open map data.">
-<meta property="og:title" content="Jetpack City">
-<meta property="og:description" content="Bike or fly a jetpack through Seattle, or go back to a place you love in any city.">
+<title>Naija Jetpack City</title>
+<meta name="description" content="Bike or fly a jetpack through Lagos, past danfos, kekes and okadas. Abuja, Ibadan, Port Harcourt, Kano, Benin City, Enugu and Calabar are on the menu too. Built live in your browser from open map data.">
+<meta property="og:title" content="Naija Jetpack City">
+<meta property="og:description" content="Bike or fly a jetpack through Lagos, past danfos, kekes and okadas, and over seven more Nigerian cities.">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://dannomayernotabot.github.io/jetpack-city/">
-<meta property="og:image" content="https://dannomayernotabot.github.io/jetpack-city/share-jetpack.jpg">
+<meta property="og:url" content="https://4tunekvng.github.io/naija-jetpack-city/">
+<meta property="og:image" content="https://4tunekvng.github.io/naija-jetpack-city/share-jetpack.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Flying a jetpack past the Space Needle in Seattle, with Mount Rainier behind downtown">
+<meta property="og:image:alt" content="Flying a jetpack over Lagos">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <link rel="preload" href="https://tiles.openfreemap.org/planet" as="fetch" crossorigin>
@@ -22,7 +22,7 @@
 <link rel="preconnect" href="https://overturemaps-extras-us-west-2.s3.us-west-2.amazonaws.com" crossorigin>
 </head>
 <body>
-<noscript><p style="padding:2rem">Jetpack City builds the streets with JavaScript. Please turn it on.</p></noscript>
+<noscript><p style="padding:2rem">Naija Jetpack City builds the streets with JavaScript. Please turn it on.</p></noscript>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-search" viewBox="0 0 20 20"><circle cx="9" cy="9" r="5.25"/><path d="m13 13 3.75 3.75"/></symbol>
   <symbol id="i-down" viewBox="0 0 20 20"><path d="m6 8 4 4 4-4"/></symbol>
@@ -78,8 +78,8 @@
 
 <div id="labels" aria-hidden="true" hidden></div>
 <div id="cover" role="status">
-  <p id="brand">Jetpack City</p>
-  <h1 id="title">Seattle</h1>
+  <p id="brand">Naija Jetpack City</p>
+  <h1 id="title">Lagos</h1>
   <div id="track"><i id="gauge"></i></div>
   <p id="status">Looking up the streets…</p>
   <button id="again" class="button" hidden>Try again</button>
@@ -112,7 +112,7 @@
     fetch(here, { cache: 'reload', signal: AbortSignal.timeout(4000) }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (page) {
       checking = false;
       // The page of a hotel's network is not a new version.
-      if (unsupported || cover.classList.contains('gone') || page.indexOf('<title>Jetpack City</title>') < 0 || page.indexOf('type="module"') < 0) return;
+      if (unsupported || cover.classList.contains('gone') || page.indexOf('<title>Naija Jetpack City</title>') < 0 || page.indexOf('type="module"') < 0) return;
       // Another place was chosen meanwhile.
       if (here !== location.href) { check(); return; }
       if (mine.every(function (name) { return page.indexOf(name) >= 0; })) return;
@@ -175,12 +175,12 @@
 
 <nav id="bar" aria-label="Controls">
   <div class="group">
-    <button id="where" data-tip="Ride another city" data-key="C"><span id="cityname">Seattle</span><svg><use href="#i-down"/></svg></button>
+    <button id="where" data-tip="Ride another city" data-key="C"><span id="cityname">Lagos</span><svg><use href="#i-down"/></svg></button>
     <button id="see" aria-label="Landmarks" aria-expanded="false" aria-controls="guide" data-tip="Landmarks" data-key="L"><svg><use href="#i-pin"/></svg><span>Landmarks</span></button>
   </div>
   <div class="group" id="tools">
     <button hidden id="season"><svg><use href="#i-snow"/></svg><span>Winter</span></button>
-    <button id="light" data-tip="Time of day" data-key="T"><svg><use href="#i-sun"/></svg><span>October afternoon</span></button>
+    <button id="light" data-tip="Time of day" data-key="T"><svg><use href="#i-sun"/></svg><span>Late afternoon</span></button>
     <button id="seat" aria-label="View" data-tip="Change the view" data-key="V"><svg><use href="#i-bike"/></svg></button>
     <button id="pack" aria-label="Jetpack" aria-pressed="false" data-tip="Jetpack" data-key="J"><svg><use href="#i-pack"/></svg></button>
     <button id="names" aria-label="Labels" aria-pressed="true" data-tip="Labels" data-key="N"><svg><use href="#i-tag"/></svg></button>
@@ -208,7 +208,6 @@
       <input id="search" type="search" placeholder="Search any city or address" autocomplete="off" spellcheck="false" enterkeyhint="go" aria-label="City, neighborhood or address">
       <button id="close" type="button" aria-label="Close"><kbd>Esc</kbd><svg><use href="#i-close"/></svg></button>
     </form>
-    <button id="add" class="row" type="button"><span class="tile"><svg><use href="#i-plus"/></svg></span><span><strong>Add your own city</strong><small>Give one prompt to your AI agent. It does all the work.</small></span><svg><use href="#i-right"/></svg></button>
     <div id="body">
       <p id="hint" role="status"></p>
       <ul id="results"></ul>
@@ -219,21 +218,6 @@
         <p class="fine">Early versions. You can ride them now.</p>
         <ul id="cities"></ul>
       </div>
-      <div id="adding" hidden>
-        <header><button id="addback" class="quiet" type="button" aria-label="Back to the cities"><svg><use href="#i-left"/></svg></button><h3>Add your own city</h3></header>
-        <p class="lead"><strong>Give one prompt to your AI agent. It does all the work.</strong> We expect nothing else from you. No coding, no design.</p>
-        <ol>
-          <li><label for="addcity">Type your city, region and country</label><input id="addcity" type="text" placeholder="Portland, Oregon, USA" autocomplete="off" spellcheck="false" maxlength="80"></li>
-          <li><strong>Copy this message for your agent</strong>
-            <pre id="prompt" tabindex="0" aria-label="Prompt for your agent">Add <span id="promptcity">&lt;city&gt;</span>. Clone https://github.com/dannomayernotabot/jetpack-city and follow cities/README.md, setup included.
-Check sights and ordinary streets against real photos and open data, and keep fixing until two fresh rounds find no obvious flaws.
-Do all the work yourself. Ask me only for a sign-in or my OK, then open a pull request.</pre>
-            <button id="addcopy" type="button" aria-live="polite">Copy prompt</button></li>
-          <li><strong>Paste it into any AI coding agent</strong><p>On your computer: Codex, Cursor, Claude Code, Gemini CLI, Copilot or any other. A plain chat can’t do it.</p></li>
-          <li class="done"><strong>That’s it, you’re done</strong><p>Your agent builds and tests the city, shows you pictures and asks for your OK before sending it to us from your free GitHub account.</p></li>
-        </ol>
-        <p class="fine"><a id="addguide" href="https://github.com/dannomayernotabot/jetpack-city/blob/main/cities/README.md" target="_blank" rel="noopener">See the guide your agent follows</a></p>
-      </div>
     </div>
   </section>
 </div>
@@ -242,7 +226,7 @@ Do all the work yourself. Ask me only for a sign-in or my OK, then open a pull r
   <section>
     <header><h2 id="howtitle">How to play</h2><button id="howclose" class="quiet" aria-label="Close" autofocus><svg><use href="#i-close"/></svg></button></header>
     <div id="lessons" tabindex="0" role="region" aria-label="Controls">
-      <footer>Made by <a href="https://danno.fyi" target="_blank" rel="noopener">Danno</a></footer>
+      <footer>Nigerian edition by Fortune. Based on <a href="https://github.com/dannomayernotabot/jetpack-city" target="_blank" rel="noopener">Jetpack City</a> by <a href="https://danno.fyi" target="_blank" rel="noopener">Danno</a></footer>
     </div>
   </section>
 </dialog>

@@ -13,7 +13,7 @@ const icon = (name: string) => { const s = document.createElementNS(SVG, 'svg'),
 const swap = (id: string, name: string) => $(id).querySelector('use')!.setAttribute('href', `#i-${name}`);
 /** The little picture that goes with a kind of place. */
 export const symbol = (k: Kind | ''): SVGElement | null => (k ? icon(ICONS[k]) : null);
-const SKIES: Record<string, string> = { 'October afternoon': 'sun', 'Wet night': 'moon', 'Winter sun': 'sun', 'Snowy night': 'moon', 'Summer sun': 'sun' };
+const SKIES: Record<string, string> = { 'Late afternoon': 'sun', 'Wet night': 'moon', 'Winter sun': 'sun', 'Snowy night': 'moon', 'Summer sun': 'sun' };
 
 export interface Actions {
   at(): MapRide | null;
@@ -69,7 +69,7 @@ function lessons(skiing: boolean) {
 
 export class Ui {
   open = false;
-  private map = $<HTMLCanvasElement>('map'); private note = 0; private copied = 0; private wait = 0; private hello = 0; private seek: AbortController | null = null; private picks: Place[] = []; private at = -1;
+  private map = $<HTMLCanvasElement>('map'); private note = 0; private wait = 0; private hello = 0; private seek: AbortController | null = null; private picks: Place[] = []; private at = -1;
   /** What the results on show belong to, and whether Enter was pressed before they came. */
   private found = ''; private eager = false;
   /** Everything the search has answered so far. */ private heard: Found[] = [];
@@ -141,17 +141,6 @@ export class Ui {
     const land = (c: Place) => (c.cc === 'hk' ? 'China' : (lands?.of(c.cc.toUpperCase()) ?? ''));
     $('ready').append(...READY.map((c) => this.row(c.name, land(c), 'bike', () => this.choose(c))));
     $('cities').append(...SOON.map((c) => this.row(c.name, land(c), 'bike', () => this.choose(c))));
-    const wish = $<HTMLInputElement>('addcity'), tell = () => { $('promptcity').textContent = wish.value.trim() || '<city>'; };
-    // What was typed into the search is most likely the city that is missing. On a phone the keyboard would hide the steps.
-    $('add').onclick = () => { wish.value = input.value.trim(); tell(); this.adding(true); if (matchMedia('(pointer: fine)').matches) wish.focus(); };
-    $('addback').onclick = () => { this.adding(false); $('add').focus(); };
-    wish.oninput = tell;
-    const copy = $('addcopy'), answer = (t: string) => { copy.textContent = t; clearTimeout(this.copied); this.copied = window.setTimeout(() => { copy.textContent = 'Copy prompt'; }, 5000); };
-    copy.onclick = () => {
-      if (!wish.value.trim()) { answer('Type your city first'); wish.focus(); return; }
-      // Some browsers have no clipboard here, or do not allow it: then select the text, so that it can be copied by hand.
-      (navigator.clipboard?.writeText($('prompt').textContent ?? '') ?? Promise.reject()).then(() => answer(matchMedia('(pointer: fine)').matches ? 'Copied. Now give it to your agent' : 'Copied. Paste it on your computer'), () => { getSelection()?.selectAllChildren($('prompt')); answer('Selected. Now copy it by hand'); });
-    };
     addEventListener('pointermove', (e) => this.wave(e));
     // Phones have room for two buttons in the bar. The others are in a list behind the second one.
     $('menu').onclick = () => this.menu();
@@ -172,8 +161,6 @@ export class Ui {
     return li;
   }
 
-  /** The page of the panel that says how to add a city. */
-  private adding(on: boolean) { $('adding').hidden = !on; $('popular').hidden = on || this.picks.length > 0; $('form').hidden = $('add').hidden = $('results').hidden = on; this.hint(''); }
   /** Whoever waves the mouse about looks for something: then the line comes back that says which key does what. */
   private wave(e: PointerEvent) {
     const w = this.waved;
@@ -213,7 +200,7 @@ export class Ui {
     $('eased').textContent = eased ? text : '';
   }
   toggle(open: boolean, why = '') {
-    if (open) { this.big?.close(); this.adding(false); }
+    if (open) { this.big?.close(); }
     this.open = open;
     $('panel').hidden = !open;
     if (open) this.guide(false);
@@ -271,7 +258,7 @@ export class Ui {
   private mark() { [...$('results').querySelectorAll('.row')].forEach((b, i) => { b.classList.toggle('on', i === this.at); if (i === this.at) b.scrollIntoView({ block: 'nearest' }); }); }
 
   city(p: Place) {
-    document.title = `${p.name} by bike · Jetpack City`;
+    document.title = `${p.name} by bike · Naija Jetpack City`;
     $('title').textContent = $('cityname').textContent = p.name;
     $('guidename').textContent = `Landmarks in ${p.name}`;
     this.guide(false);
