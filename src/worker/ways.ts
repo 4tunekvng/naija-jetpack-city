@@ -323,6 +323,7 @@ const HIGH = [
   [40.70945, -73.99175, 40.70555, -73.98935, 41, 99], // Manhattan Bridge
   [37.82565, -122.47915, 37.81405, -122.47775, 6, 13.7], // Golden Gate Bridge
   [42.314459, -83.075675, 42.309887, -83.072719, 47, 99], // Ambassador Bridge
+  [6.449877, 3.451715, 6.450036, 3.453342, 10.5, 10.9], // Lekki-Ikoyi Link Bridge
   [47.57122, -122.3545, 47.57111, -122.3521, 39, 99, 38, 0.085], // West Seattle Bridge, high above the low one beside it
 ];
 export function deckOver(x: number, y: number, unit: number): number {
