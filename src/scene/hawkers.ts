@@ -67,11 +67,13 @@ export class Hawkers {
     for (const p of this.streets.walks) {
       const r = p.road, [near, far] = band(r); if (!r.rank || r.rank > 4 || far - near < 1.7 || p.len < 24) continue;
       for (const side of [-1, 1]) for (let s = 9; s < p.len - 9; s += STEP) {
-        // Against the wall, so that people pass between the stall and the kerb.
-        const q = this.streets.at(p, s, side * (far - 0.75)), a = Math.round(q.x * g.scale + g.x), b = Math.round(q.z * g.scale + g.z), away = Math.hypot(q.x - x, q.z - z);
-        if (away > 130 || hash(a, b) > 0.1 + 0.6 * Math.min(1, this.streets.bustle(q.x, q.z) / 25) || !this.streets.paved(r, q.x, q.z)) continue;
-        // Not in a tree, a post or a wall.
-        if (world.indoors(q.x, q.z) || world.push({ x: q.x, z: q.z }, 0.5) > 0.05) continue;
+        const kerb = this.streets.at(p, s, side * (near + 0.3)), a = Math.round(kerb.x * g.scale + g.x), b = Math.round(kerb.z * g.scale + g.z), away = Math.hypot(kerb.x - x, kerb.z - z);
+        if (away > 130 || hash(a, b) > 0.1 + 0.6 * Math.min(1, this.streets.bustle(kerb.x, kerb.z) / 25)) continue;
+        // The map lets houses stand on the pavement. So it goes against the first wall, and only where people still pass between it and the kerb.
+        const wall = this.streets.at(p, s, side * far), free = world.reach(kerb.x, kerb.z, wall.x, wall.z, 0.5) * (far - near - 0.3), off = near + 0.3 + free - 0.5;
+        if (off - near < 1.1) continue;
+        const q = this.streets.at(p, s, side * off);
+        if (!this.streets.paved(r, q.x, q.z) || world.indoors(q.x, q.z) || world.push({ x: q.x, z: q.z }, 0.5) > 0.05) continue;
         if (out.some((o) => Math.hypot(o.x - q.x, o.z - q.z) < 6)) continue;
         out.push({ x: q.x, y: this.streets.ground(q.x, q.z), z: q.z, yaw: yawTo(q.dz * side, -q.dx * side), kind: Math.floor(hash(a, b + 7) * 3), hue: Math.floor(hash(a + 3, b) * HUES.length), far: away });
       }
