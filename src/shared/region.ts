@@ -16,6 +16,7 @@ export interface Region {
   /** Signs, lights, taxis and wires. */ street: Street;
   /** Where most museums and theatres are old and have columns. */ europe: boolean;
   cc: string; left: boolean; mph: boolean; yellow: boolean; /** Slabs and roof tiles rather than poured concrete and shingles. */ old: boolean;
+  /** Share of spots along the kerb with a fire hydrant above the ground. */ hydrants: number;
   /** 0 is lush, 1 is desert. */ dry: number;
   /** Share of small houses with a pitched roof. */ gable: number;
   /** 0 where it is too cold for them. */ trees: number;
@@ -117,6 +118,7 @@ export function regionFor(lat: number, lon: number, code = ''): Region {
     mph: MILES.includes(cc),
     yellow: YELLOW.includes(cc),
     old: !american && cc !== 'au' && cc !== 'nz',
+    hydrants: cc === 'ng' ? 0 : !american && cc !== 'au' && cc !== 'nz' ? 0.012 : 0.05,
     dry: desert ? 0.85 : clamp((36 - a) / 40, 0, 0.3),
     gable: a > 35 || american || ['jp', 'au', 'nz'].includes(cc) ? 0.88 : 0.35,
     trees: lat > 71.5 || lat < -56 ? 0 : 1,

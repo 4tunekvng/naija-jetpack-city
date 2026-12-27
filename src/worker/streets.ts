@@ -1046,7 +1046,7 @@ export function furnish(lines: Line[], g: Ground, mask: Mask, names: Names, regi
         for (let e = -long; e <= long + 0.01; e += Math.max(0.45, t.r)) post({ ...o, x: o.x + o.dx * e, z: o.z + o.dz * e }, t.r, t.h);
         taken.push(s);
       };
-      if (p < (region.old ? 0.012 : 0.05)) add(THING.hydrant, at(l.half + 0.62), street);
+      if (p < region.hydrants) add(THING.hydrant, at(l.half + 0.62), street);
       else if (p < 0.05 + 0.09 * k) add(THING.bin, q, street);
       else if (p < 0.05 + 0.17 * k && l.walk - l.verge > 2.2) add(THING.bench, at(l.half + 0.75 + back), street, 0.75);
       else if (p < 0.05 + 0.3 * k) { if (town && !l.verge) add(THING.planter, q, street); }

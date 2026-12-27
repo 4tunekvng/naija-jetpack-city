@@ -2,6 +2,7 @@ import { expect, it } from 'vitest';
 import { afloat, canoe, paddler } from '../src/scene/makoko';
 import { Hawkers, REACH, shade, stalls } from '../src/scene/hawkers';
 import { kindOf } from '../src/shared/cars';
+import { regionFor } from '../src/shared/region';
 import { withLagoon } from '../src/worker/lagoon';
 
 const ring = (x: number, z: number, w: number, d: number, back = false) => { const p = [[x, z], [x + w, z], [x + w, z + d], [x, z + d]]; if (back) p.reverse(); return p.flatMap((a, i) => [...a, ...p[(i + 1) % 4]]); };
@@ -44,4 +45,9 @@ it('stops a rider at both ends of a table, and leads people on foot past it', ()
 });
 it('makes every table as wide as the rider finds it', () => {
   stalls().forEach((g, k) => { g.computeBoundingBox(); const b = g.boundingBox!, [wide, side] = REACH[k]; expect(Math.abs(b.min.x - (side - wide / 2))).toBeLessThan(0.1); expect(Math.abs(b.max.x - (side + wide / 2))).toBeLessThan(0.1); });
+});
+it('puts no fire hydrants along the kerbs of Nigeria, and keeps them elsewhere', () => {
+  expect(regionFor(6.4535, 3.3891, 'ng').hydrants).toBe(0);
+  expect(regionFor(48.85, 2.35, 'fr').hydrants).toBe(0.012);
+  expect(regionFor(40.75, -73.98, 'us').hydrants).toBe(0.05);
 });
