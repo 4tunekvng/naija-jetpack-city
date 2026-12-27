@@ -253,8 +253,12 @@ body:has(#panel:not([hidden])) #cover > * { visibility: hidden; }
 @media (max-width: 380px) { .group button { min-width: 34px; } #see span { display: none; } #see { padding: 0 8px; } }
 @media (max-height: 480px) { #spot { top: auto; } #guide { max-height: calc(100dvh - 76px); } #map { width: 92px; height: 92px; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
-/* Most phones: the word says more than the pin. The narrowest ones have room for the pin only. */
-@media (min-width: 381px) and (max-width: 400px) { #see svg { display: none; } #see { padding: 0 10px; } }
+/* A narrow window with a mouse: every tool stays in sight, so the landmarks keep only their pin and a long city name is cut short. Phones have their own bar below. */
+@media (pointer: fine) and (max-width: 440px) {
+  #see span { display: none; } #see svg { display: block; } #see { flex: none; padding: 0 8px; }
+  #bar .group:has(#where), #where { min-width: 0; } #where svg, #tools { flex-shrink: 0; }
+  #cityname { overflow: hidden; text-overflow: ellipsis; }
+}
 @media (max-width: 340px) { #tools button { min-width: 30px; padding: 0 5px; } }
 #pads, #more, #machine, #eased { display: none; }
 
