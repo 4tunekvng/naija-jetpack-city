@@ -39,7 +39,7 @@ export const CITIES: Place[] = [...new Set([...READY, ...SOON, ...existing, ...a
 export interface Stop extends Sight {
   /** From the search, separately from the words shown in the menu. Bounds run west, north, east, south. */
   site?: { street?: string; shop: boolean; bounds?: number[] };
-  /** Short description for a useful address after the sights. */ everyday?: string; look?: number; /** Stand right there, even if it is not a street. */ exact?: boolean; /** Degrees to look up. */ up?: number; /** Raise the camera behind the rider this many metres until they set off. */ lift?: number; /** All low houses this many metres around belong to the temple. */ yard?: number }
+  /** Short description for a useful address after the sights. */ everyday?: string; look?: number; /** Stand right there, even if it is not a street. */ exact?: boolean; /** On the uppermost deck there, not on the ground below it. */ top?: boolean; /** Degrees to look up. */ up?: number; /** Raise the camera behind the rider this many metres until they set off. */ lift?: number; /** All low houses this many metres around belong to the temple. */ yard?: number }
 /** The best places of the cities above, picked by hand. Every other city gets its list from guide.ts. */
 export const STOPS: { lat: number; lon: number; list: Stop[] }[] = [
   {

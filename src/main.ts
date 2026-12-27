@@ -489,7 +489,7 @@ async function jump(s: Stop) {
   const p = asked(), [x, z] = toLocal(city?.world.origin ?? originAt(p.lat, p.lon), s.lat, s.lon), see = s.look === undefined && !INSIDE.includes(s.kind);
   bound = s;
   // Far from where the city was started the plane map gets less exact, so begin anew there. After a failed start there is no city at all.
-  if (!city || Math.hypot(x, z) > 12000 || city.world.tile(x, z)?.data.lod !== 0) { go({ ...p, lat: s.lat, lon: s.lon, look: s.look, see, exact: s.exact, top: undefined, town: undefined, result: s.site ? s : undefined }); return; }
+  if (!city || Math.hypot(x, z) > 12000 || city.world.tile(x, z)?.data.lod !== 0) { go({ ...p, lat: s.lat, lon: s.lon, look: s.look, see, exact: s.exact, top: s.top, town: undefined, result: s.site ? s : undefined }); return; }
   const w = city.world, reach = s.site ? reachOf(w.origin, s) : 900;
   // A search within the ride can reuse all its streets, including squares already on the way.
   if (s.site && !w.stands(x, z, reach)) {
@@ -503,7 +503,7 @@ async function jump(s: Stop) {
     }
     ui.cover(false); mode = 'riding'; ui.riding(true);
   }
-  const at = stand(w, x, z, s.look, see, s, s.exact, false, reach);
+  const at = stand(w, x, z, s.look, see, s, s.exact, s.top, reach);
   if (at) {
     arrive(city, at);
     if (s.site) history.pushState(null, '', writeHash(spot(city)));

@@ -29,6 +29,12 @@ it('names every hand-built model of Lagos in the list of sights', async () => {
   for (const m of marks) expect(names, m.name).toContain(m.name);
 });
 
+it('stands on the deck of the Lekki-Ikoyi bridge, not on the shore below it', () => {
+  const lagos = FOLDERS.get('lagos')!, deck = lagos.stops.filter((s) => s.top).map((s) => s.name);
+  expect(deck).toEqual(['Lekki-Ikoyi Link Bridge']);
+  expect(stopsOf(lagos.start).find((s) => s.name === deck[0])).toMatchObject({ exact: true, top: true });
+});
+
 it('catches a slug already on the menu and a misplaced sight before showing a ride', () => {
   const city = FOLDERS.get('detroit')!;
   expect(() => readCities([HOME], { 'lagos/city.ts': { default: city } })).toThrow(/already in use/);
